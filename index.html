@@ -80,9 +80,9 @@ function render(){
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
  $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
  $('#el').innerHTML=es.map(e=>{const p=plants.find(x=>x.id==e.plantId)||{},th=e.u?URL.createObjectURL(e.thumb):e.th,fu=e.u?URL.createObjectURL(e.blob):e.img;
-  return `<div class="e c"><div style="position:relative"><img src="${th}" data-f="${fu}" onclick="open(this.dataset.f)"><span class="bd">Day ${dayN(p,e.ts)}</span></div><div><b>${esc(p.n)}</b> · ngày ${dayN(p,e.ts)}<br>${e.h!=null?e.h+' cm · ':''}${new Date(e.ts).toLocaleDateString('vi-VN')}${e.u?' (chờ đồng bộ)':''}<br><small>${esc(e.note)}</small></div></div>`}).join('')||'<p class="m">Chưa có ảnh nào.</p>';
+  return `<div class="e c"><div style="position:relative"><img src="${th}" data-f="${fu}" onclick="open(this.dataset.f)"><span class="bd">Day ${dayN(p,e.ts)}</span></div><div><b>${esc(p.n)}</b> · ngày ${dayN(p,e.ts)}<br>${e.h!=null?e.h+' cm · ':''}${new Date(e.ts).toLocaleDateString('vi-VN')}${e.u?' (chờ đồng bộ)':''}<br><small>${esc(e.note)}</small><br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button></div></div>`}).join('')||'<p class="m">Chưa có ảnh nào.</p>';
  const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
- $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''}</div>`}).join('')}</div>`).join('');
+ $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''} <button class="g" onclick="rm('${p.id}')">Xóa cây</button></div>`}).join('')}</div>`).join('');
  ['o:co','r:cr','b:cb','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
 }
 function chart(es,p){const d=es.filter(e=>e.h!=null).map(e=>[dayN(p,e.ts),e.h]).filter(a=>a[0]!=='?').sort((a,b)=>a[0]-b[0]);
@@ -129,6 +129,19 @@ $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHu
  catch(x){alert('Lỗi đồng bộ: '+x.message)}render()};
 (async()=>{render();try{const r=await fetch('data.json?'+Date.now());if(r.ok)remote=await r.json()}catch{}
  (remote.plants||[]).forEach(p=>{if(!plants.find(x=>x.id==p.id))plants.push(p)});pend=await allP();save();render()})();
+async function rm(pid,eid){
+ if(!confirm(eid?'Xóa ảnh này?':'Xóa cây này và toàn bộ ảnh của nó?'))return;
+ const hit=e=>e.plantId==pid&&(!eid||e.id==eid),inRemote=(remote.entries||[]).some(hit)||(!eid&&(remote.plants||[]).some(p=>p.id==pid));
+ if(inRemote&&(!cfg.t||!cfg.o||!cfg.r))return alert('Mục này đã đồng bộ lên GitHub, cần điền GitHub token ở Cài đặt để xóa.');
+ try{if(inRemote){const base=(await gh('/git/ref/heads/'+cfg.b)).object.sha,bc=await gh('/git/commits/'+base);let d={plants:[],entries:[]};
+   const rr=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});if(rr.ok)d=await rr.json();
+   const tree=[];d.entries.filter(hit).forEach(e=>tree.push({path:e.img,mode:'100644',type:'blob',sha:null},{path:e.th,mode:'100644',type:'blob',sha:null}));
+   d.entries=d.entries.filter(e=>!hit(e));if(!eid)d.plants=d.plants.filter(p=>p.id!=pid);
+   tree.push({path:'data.json',mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content:JSON.stringify(d),encoding:'utf-8'})).sha});
+   const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree}),c=await gh('/git/commits',{message:'Xoa '+(eid?'anh':'cay'),tree:t.sha,parents:[base]});
+   await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH');remote=d}
+  for(const e of pend.filter(hit))await delP(e.id);pend=pend.filter(e=>!hit(e));if(!eid)plants=plants.filter(p=>p.id!=pid);save();render()}
+ catch(x){alert('Lỗi xóa: '+x.message)}}
 $('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid),es=all().filter(e=>e.plantId==pid).sort((a,b)=>a.ts-b.ts);
  if(es.length<2)return alert('Cần ít nhất 2 ảnh.');
  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt)return alert('Trình duyệt chưa hỗ trợ quay video.');
