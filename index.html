@@ -46,7 +46,7 @@ small,.m{color:var(--mu);font-size:13px}
  <div id="el"></div></section>
 <section id="s2">
  <div class="c"><b>Thêm cây</b><label>Tên (vd: Hoa ly 1)</label><input id="pn">
- <label>Loài (vd: Hoa ly, Cà chua)</label><input id="ps"><label>Ngày trồng</label><input id="pd" type="date">
+ <label>Loài</label><select id="pss"></select><input id="ps" placeholder="Hoặc gõ loài mới (vd: Hoa ly, Cà chua)" style="margin-top:6px"><label>Ngày trồng</label><input id="pd" type="date">
  <div class="r"><button id="ap">Thêm</button></div></div><div id="pg"></div>
 </section>
 <section id="s3"><div class="c">
@@ -76,6 +76,7 @@ function render(){
  const a=$('#pl').value,j=$('#jf').value;
  $('#pl').innerHTML=opts()||'<option value="">Hãy thêm cây ở tab Cây</option>';$('#pl').value=a;
  $('#jf').innerHTML='<option value="">Tất cả</option>'+opts();$('#jf').value=j;
+ $('#pss').innerHTML='<option value="">Chọn loài đã có...</option>'+[...new Map(plants.filter(p=>p.s).map(p=>[p.s.trim().toLowerCase(),p.s.trim()])).values()].map(x=>`<option>${esc(x)}</option>`).join('');
  $('#sy').textContent='Đồng bộ'+(pend.length?` (${pend.length})`:'');
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
  $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
@@ -89,7 +90,7 @@ function chart(es,p){const d=es.filter(e=>e.h!=null).map(e=>[dayN(p,e.ts),e.h]).
  if(d.length<2)return '<p class="m">Cần ít nhất 2 lần đo (và ngày trồng) để vẽ biểu đồ.</p>';
  const X=Math.max(...d.map(a=>a[0]))||1,Y=Math.max(...d.map(a=>a[1]))||1,W=300,H=140;
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="20" y1="${H-20}" x2="${W-8}" y2="${H-20}" stroke="var(--bd)"/><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${d.map(a=>`${20+a[0]/X*(W-30)},${H-20-a[1]/Y*(H-40)}`).join(' ')}"/><text x="20" y="12" font-size="10" fill="var(--mu)">cao nhất ${Y} cm, ngày ${X}</text></svg>`}
-$('#jf').onchange=render;
+$('#jf').onchange=render;$('#pss').onchange=()=>{if($('#pss').value)$('#ps').value=$('#pss').value};
 let ed=null;
 function ep(id){const p=plants.find(x=>x.id==id);ed=id;$('#pn').value=p.n;$('#ps').value=p.s||'';$('#pd').value=p.d||'';$('#ap').textContent='Lưu thay đổi';scrollTo(0,0)}
 $('#ap').onclick=()=>{const n=$('#pn').value.trim();if(!n)return;const v={n,s:$('#ps').value.trim(),d:$('#pd').value,u:Date.now()};
