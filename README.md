@@ -12,6 +12,7 @@
 | Repo ảnh đang dùng | |
 | Các repo ảnh cũ | |
 | Token hết hạn ngày | |
+| Trang thống kê lượt xem | https://mothai3shigo.goatcounter.com (cần đăng nhập) |
 | Ngày bắt đầu dùng | |
 
 Không ghi token hay API key vào file này.
@@ -86,6 +87,13 @@ Token và API key lưu trong trình duyệt của từng điện thoại, nhập
 6. Giữ Pages bật ở mọi repo từng chứa ảnh, và đừng xóa repo cũ.
 
 Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã dùng bao nhiêu MB. App nhắc khi vượt khoảng 800 MB.
+
+## Thống kê lượt xem (GoatCounter)
+
+- Script GoatCounter nằm ở cuối `index.html`, ngay trước `</body>`. Dịch vụ miễn phí cho mục đích phi thương mại, đếm lượt xem và quốc gia, không dùng cookie, không hiện IP.
+- Xem số liệu ở trang thống kê của tôi (xem bảng thông tin ở đầu file).
+- Bỏ qua lượt xem của chính mình: mở link app kèm `#toggle-goatcounter` ở cuối, làm riêng cho từng trình duyệt hoặc điện thoại.
+- Trình chặn quảng cáo có thể chặn script nên số liệu thường thấp hơn thực tế.
 
 ## Giới hạn cần nhớ
 
