@@ -22,6 +22,18 @@ nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
 #cv{width:100%;touch-action:none;display:block;border-radius:8px}
 .e{display:flex;gap:10px;margin:10px 0}.e img{width:76px;height:76px;object-fit:cover;border-radius:8px}
 .bd{position:absolute;top:4px;left:4px;background:#000a;color:#fff;font-size:11px;padding:1px 6px;border-radius:5px}
+details .c{border:0;padding:0;margin:0}summary{cursor:pointer;padding:6px 0}
+.tk{border-left:2px solid var(--bd);margin:0 0 6px 6px;padding-left:10px}
+.zz{position:relative;padding:4px 0}
+.zz:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bd)}
+.zi{position:relative;width:50%;padding:8px 20px 10px 0;text-align:right;line-height:1.35}
+.zi.rt{margin-left:50%;padding:8px 0 10px 20px;text-align:left}
+.zi:after{content:'';position:absolute;top:18px;right:-7px;width:12px;height:12px;border-radius:50%;background:var(--ac);border:2px solid var(--cd)}
+.zi.rt:after{right:auto;left:-7px}
+.zi.ev:after{background:#ba7517}.zi.sp:after{background:#d85a30}
+.zi img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;margin:0 0 4px auto}
+.zi.rt img{margin-left:0}
+.zi .g{padding:2px 8px;font-size:12px;margin-top:4px}
 small,.m{color:var(--mu);font-size:13px}
 </style></head><body>
 <header><span>Nhật ký cây</span><button class="g" id="sy">Đồng bộ</button></header>
@@ -29,6 +41,11 @@ small,.m{color:var(--mu);font-size:13px}
 <section id="s0" class="on">
  <div class="c"><label>Cây</label><select id="pl"></select>
  <label>Chụp ảnh (nên có thước cuộn cạnh cây)</label><input id="f" type="file" accept="image/*" capture="environment"></div>
+ <div class="c"><label>Ghi sự kiện cho cây đã chọn</label>
+ <div class="r"><select id="ev"><option>Bón phân</option><option>Phun thuốc</option></select><input id="ed" type="date"></div>
+ <input id="en" placeholder="Ghi chú (loại phân/thuốc, liều...)" style="margin-top:8px">
+ <label style="display:flex;gap:8px;align-items:center"><input id="eall" type="checkbox" style="width:auto">Áp dụng cho mọi cây cùng loài</label>
+ <div class="r"><button id="eb">Lưu sự kiện</button></div></div>
  <div class="c" id="ms" hidden>
   <small id="hint"></small>
   <canvas id="cv"></canvas>
@@ -61,7 +78,7 @@ small,.m{color:var(--mu);font-size:13px}
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
-const loc={};
+const loc={},OP=new Set();
 let cfg=Object.assign({o:location.hostname.split('.')[0],r:location.pathname.split('/')[1]||'',b:'main',t:'',gk:'',gm:'gemini-3.1-flash-lite'},J('cfg')),
 plants=J('pl')||[],remote={plants:[],entries:[]},pend=[],cur=null,pts=[],img=null,drag=-1,aiRes=null;
 const save=()=>{localStorage.setItem('pl',JSON.stringify(plants));localStorage.setItem('cfg',JSON.stringify(cfg))};
@@ -73,7 +90,14 @@ const dayN=(p,ts)=>p&&p.d?Math.floor((ts-new Date(p.d+'T00:00'))/864e5)+1:'?';
 const all=()=>[...(remote.entries||[]),...pend.map(e=>({...e,u:1}))];
 async function shrink(f,max,q){const bm=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(f)),s=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=bm.width*s|0;c.height=bm.height*s|0;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));render()});
-const opts=()=>plants.map(p=>`<option value="${p.id}">${esc(p.n)} (${esc(p.s||'?')})</option>`).join('');
+const opts=()=>{const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim();(g[k.toLowerCase()]=g[k.toLowerCase()]||{n:k,a:[]}).a.push(p)});return Object.values(g).map(x=>`<optgroup label="${esc(x.n)}">${x.a.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('')};
+const LIM={},items=id=>all().filter(e=>e.plantId==id).sort((x,y)=>x.ts-y.ts),more=id=>{LIM[id]=(LIM[id]||30)+30;render()},
+tg=(d,id)=>{if(d.open){OP.add(id);const b=d.querySelector('.zb');if(!b.innerHTML)b.innerHTML=sub(items(id),id)}else OP.delete(id)};
+function sub(a,id){const n=LIM[id]||30,sh=a.slice(-n),o=a.length-sh.length;return `<div class="zz">${o?`<button class="g" style="display:block;margin:0 auto 6px;position:relative;background:var(--cd)" onclick="more('${id}')">Xem thêm ${o} mục cũ hơn</button>`:''}${sh.map((e,k)=>zi(e,o+k)).join('')||'<p class="m">Chưa có dữ liệu.</p>'}</div>`}
+function zi(e,i){const p=plants.find(x=>x.id==e.plantId)||{},d=new Date(e.ts).toLocaleDateString('vi-VN'),n=dayN(p,e.ts),sd=i%2?' rt':'',x=`<br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button>`,m=`<br><small>${d}${e.u?' (chờ đồng bộ)':''}${e.note?' · '+esc(e.note):''}</small>`;
+ if(e.ev)return `<div class="zi ${e.ev=='Phun thuốc'?'sp':'ev'}${sd}"><b>Day ${n}</b> · ${esc(e.ev)}${m}${x}</div>`;
+ const L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):e.th,fu=L?URL.createObjectURL(L.blob):e.img;
+ return `<div class="zi${sd}"><img loading="lazy" decoding="async" src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><b>Day ${n}</b>${e.h!=null?' · '+e.h+' cm':''}${m}${x}</div>`}
 function render(){
  const a=$('#pl').value,j=$('#jf').value;
  $('#pl').innerHTML=opts()||'<option value="">Hãy thêm cây ở tab Cây</option>';$('#pl').value=a;
@@ -82,8 +106,11 @@ function render(){
  $('#sy').textContent='Đồng bộ'+(pend.length?` (${pend.length})`:'');
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
  $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
- $('#el').innerHTML=es.map(e=>{const p=plants.find(x=>x.id==e.plantId)||{},L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):e.th,fu=L?URL.createObjectURL(L.blob):e.img;
-  return `<div class="e c"><div style="position:relative"><img src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><span class="bd">Day ${dayN(p,e.ts)}</span></div><div><b>${esc(p.n)}</b> · ngày ${dayN(p,e.ts)}<br>${e.h!=null?e.h+' cm · ':''}${new Date(e.ts).toLocaleDateString('vi-VN')}${e.u?' (chờ đồng bộ)':''}<br><small>${esc(e.note)}</small><br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button></div></div>`}).join('')||'<p class="m">Chưa có ảnh nào.</p>';
+ const gj={};
+ if($('#jf').value)$('#el').innerHTML=sub(items($('#jf').value),$('#jf').value);
+ else{plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(gj[k]=gj[k]||{n:p.s||'Chưa rõ loài',a:[]}).a.push(p)});
+  $('#el').innerHTML=Object.values(gj).map(x=>`<div class="tk"><h3 style="margin:10px 0 6px">${esc(x.n)}</h3>`+x.a.map(p=>{const pe=es.filter(e=>e.plantId==p.id),ph=pe.filter(e=>!e.ev),l=ph.find(e=>e.h!=null);
+   return `<details class="c" ${OP.has(p.id)?'open':''} ontoggle="tg(this,'${p.id}')"><summary><b>${esc(p.n)}</b> · ${ph.length} ảnh${ph.length?` · ngày ${dayN(p,ph[0].ts)}${l?`, ${l.h} cm`:''}`:''}</summary><div class="zb">${OP.has(p.id)?sub(items(p.id),p.id):''}</div></details>`}).join('')+'</div>').join('')||'<p class="m">Chưa có cây nào.</p>'}
  const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
  $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''} <button class="g" onclick="ep('${p.id}')">Sửa</button> <button class="g" onclick="rm('${p.id}')">Xóa cây</button></div>`}).join('')}</div>`).join('');
  ['o:co','r:cr','b:cb','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
@@ -91,7 +118,7 @@ function render(){
 function chart(es,p){const d=es.filter(e=>e.h!=null).map(e=>[dayN(p,e.ts),e.h]).filter(a=>a[0]!=='?').sort((a,b)=>a[0]-b[0]);
  if(d.length<2)return '<p class="m">Cần ít nhất 2 lần đo (và ngày trồng) để vẽ biểu đồ.</p>';
  const X=Math.max(...d.map(a=>a[0]))||1,Y=Math.max(...d.map(a=>a[1]))||1,W=300,H=140;
- return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="20" y1="${H-20}" x2="${W-8}" y2="${H-20}" stroke="var(--bd)"/><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${d.map(a=>`${20+a[0]/X*(W-30)},${H-20-a[1]/Y*(H-40)}`).join(' ')}"/><text x="20" y="12" font-size="10" fill="var(--mu)">cao nhất ${Y} cm, ngày ${X}</text></svg>`}
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="20" y1="${H-20}" x2="${W-8}" y2="${H-20}" stroke="var(--bd)"/>${es.filter(e=>e.ev).map(e=>{const dd=dayN(p,e.ts);return dd==='?'?'':`<line x1="${20+Math.max(0,Math.min(1,dd/X))*(W-30)}" y1="16" x2="${20+Math.max(0,Math.min(1,dd/X))*(W-30)}" y2="${H-20}" stroke="${e.ev=='Phun thuốc'?'#d85a30':'#ba7517'}" stroke-dasharray="3 3"/>`}).join('')}<text x="${W-8}" y="12" text-anchor="end" font-size="10" fill="var(--mu)">vàng: bón · cam: phun</text><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${d.map(a=>`${20+a[0]/X*(W-30)},${H-20-a[1]/Y*(H-40)}`).join(' ')}"/><text x="20" y="12" font-size="10" fill="var(--mu)">cao nhất ${Y} cm, ngày ${X}</text></svg>`}
 $('#jf').onchange=render;$('#pss').onchange=()=>{if($('#pss').value)$('#ps').value=$('#pss').value};
 let ed=null;
 function ep(id){const p=plants.find(x=>x.id==id);ed=id;$('#pn').value=p.n;$('#ps').value=p.s||'';$('#pd').value=p.d||'';$('#ap').textContent='Lưu thay đổi';scrollTo(0,0)}
@@ -119,6 +146,11 @@ $('#ai').onclick=async()=>{if(!cfg.gk)return alert('Nhập Gemini API key ở ta
   if(j.error)throw new Error(j.error.message);aiRes=JSON.parse(j.candidates[0].content.parts[0].text);const p=plants.find(p=>p.id==$('#pl').value),rc=parseFloat(aiRes.ruler_cm);
   $('#ao').innerHTML=`Loài: <b>${esc(aiRes.species)}</b> · ${esc(aiRes.stage)} · thước: ${isNaN(rc)?'?':rc} cm<br>${esc(aiRes.note)}<br><button class="g" id="u1">Dùng số thước</button> <button class="g" id="u2">Gán loài cho cây</button>`;
   $('#u1').onclick=()=>isNaN(rc)||($('#h').value=rc);$('#u2').onclick=()=>{if(p&&aiRes.species){p.s=aiRes.species;p.u=Date.now();save();render()}}}catch(x){$('#ao').textContent='Lỗi AI: '+x.message}};
+$('#ed').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('#eb').onclick=async()=>{const pl=plants.find(p=>p.id==$('#pl').value);if(!pl)return alert('Hãy chọn cây.');if(!$('#ed').value)return alert('Hãy chọn ngày.');
+ const k=(pl.s||'').trim().toLowerCase(),tg=$('#eall').checked&&k?plants.filter(p=>(p.s||'').trim().toLowerCase()==k):[pl];
+ for(const[i,p]of tg.entries()){const e={id:Date.now().toString(36)+i,plantId:p.id,ts:new Date($('#ed').value+'T12:00').getTime(),ev:$('#ev').value,note:$('#en').value,h:null};await putP(e);pend.push(e)}
+ $('#en').value='';render();alert('Đã lưu sự kiện cho '+tg.length+' cây. Bấm Đồng bộ để đưa lên GitHub.')};
 const H=()=>({Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'}),U=p=>`https://api.github.com/repos/${cfg.o}/${cfg.r}${p}`;
 async function gh(p,body,m){const r=await fetch(U(p),{method:m||(body?'POST':'GET'),headers:H(),body:body&&JSON.stringify(body)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,150));return r.json()}
 $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');if(!pend.length&&!confirm('Không có ảnh mới. Chỉ đồng bộ danh sách cây?'))return;
@@ -126,7 +158,7 @@ $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHu
  try{const base=(await gh('/git/ref/heads/'+cfg.b)).object.sha,bc=await gh('/git/commits/'+base);let d={plants:[],entries:[]};
   const rr=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});if(rr.ok)d=await rr.json();
   const tree=[],blob=async(path,content,enc)=>tree.push({path,mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content,encoding:enc})).sha});
-  for(const p of pend){const t=new Date(p.ts),dir=`photos/${p.plantId}/${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}/${p.id}`;
+  for(const p of pend){if(p.ev){d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,ev:p.ev,note:p.note,h:null});continue}const t=new Date(p.ts),dir=`photos/${p.plantId}/${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}/${p.id}`;
    await blob(dir+'.jpg',await b64(p.blob),'base64');await blob(dir+'_t.jpg',await b64(p.thumb),'base64');
    d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,h:p.h,note:p.note,ai:p.ai,img:dir+'.jpg',th:dir+'_t.jpg'})}
   plants.forEach(p=>{const i=d.plants.findIndex(x=>x.id==p.id);if(i<0)d.plants.push(p);else if((p.u||0)>=(d.plants[i].u||0))d.plants[i]=p});
@@ -155,21 +187,21 @@ async function rm(pid,eid){
  if(inRemote&&(!cfg.t||!cfg.o||!cfg.r))return alert('Mục này đã đồng bộ lên GitHub, cần điền GitHub token ở Cài đặt để xóa.');
  try{if(inRemote){const base=(await gh('/git/ref/heads/'+cfg.b)).object.sha,bc=await gh('/git/commits/'+base);let d={plants:[],entries:[]};
    const rr=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});if(rr.ok)d=await rr.json();
-   const tree=[];d.entries.filter(hit).forEach(e=>tree.push({path:e.img,mode:'100644',type:'blob',sha:null},{path:e.th,mode:'100644',type:'blob',sha:null}));
+   const tree=[];d.entries.filter(hit).forEach(e=>e.img&&tree.push({path:e.img,mode:'100644',type:'blob',sha:null},{path:e.th,mode:'100644',type:'blob',sha:null}));
    d.entries=d.entries.filter(e=>!hit(e));if(!eid)d.plants=d.plants.filter(p=>p.id!=pid);
    tree.push({path:'data.json',mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content:JSON.stringify(d),encoding:'utf-8'})).sha});
    const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree}),c=await gh('/git/commits',{message:'Xoa '+(eid?'anh':'cay'),tree:t.sha,parents:[base]});
    await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH');remote=d}
   for(const e of pend.filter(hit))await delP(e.id);pend=pend.filter(e=>!hit(e));if(!eid)plants=plants.filter(p=>p.id!=pid);save();render()}
  catch(x){alert('Lỗi xóa: '+x.message)}}
-$('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid),es=all().filter(e=>e.plantId==pid).sort((a,b)=>a.ts-b.ts);
+$('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid),es=all().filter(e=>e.plantId==pid&&!e.ev).sort((a,b)=>a.ts-b.ts);
  if(es.length<2)return alert('Cần ít nhất 2 ảnh.');
  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt)return alert('Trình duyệt chưa hỗ trợ quay video.');
- $('#mk').disabled=true;const ms=Math.max(100,+$('#sp').value*1000),bm=[];
- try{for(const[i,e]of es.entries()){$('#tm').textContent=`Tải ảnh ${i+1}/${es.length}...`;bm.push(await createImageBitmap(e.u?e.blob:loc[e.id]?loc[e.id].blob:await(await fetch(e.img)).blob()))}
-  const c=document.createElement('canvas'),x=c.getContext('2d'),ch=[];c.width=bm[0].width&~1;c.height=bm[0].height&~1;
+ $('#mk').disabled=true;const ms=Math.max(100,+$('#sp').value*1000),gb=async e=>createImageBitmap(e.u?e.blob:loc[e.id]?loc[e.id].blob:await(await fetch(e.img)).blob());
+ try{const b0=await gb(es[0]);
+  const c=document.createElement('canvas'),x=c.getContext('2d'),ch=[];c.width=b0.width&~1;c.height=b0.height&~1;b0.close();
   const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:4e6}),fin=new Promise(r=>rec.onstop=r);rec.ondataavailable=v=>v.data.size&&ch.push(v.data);rec.start();
-  for(const[i,e]of es.entries()){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);const b=bm[i],k=Math.min(c.width/b.width,c.height/b.height);x.drawImage(b,(c.width-b.width*k)/2,(c.height-b.height*k)/2,b.width*k,b.height*k);
+  for(const[i,e]of es.entries()){const b=await gb(e);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);const k=Math.min(c.width/b.width,c.height/b.height);x.drawImage(b,(c.width-b.width*k)/2,(c.height-b.height*k)/2,b.width*k,b.height*k);b.close();
    const d=dayN(p,e.ts),t='Day '+(d==='?'?i+1:d),f=Math.round(c.width/16);x.font=`700 ${f}px sans-serif`;x.textBaseline='top';
    x.fillStyle='rgba(0,0,0,.55)';x.fillRect(f/2,f/2,x.measureText(t).width+f,f*1.5);x.fillStyle='#fff';x.fillText(t,f,f*.75);
    $('#tm').textContent=`Đang quay ${i+1}/${es.length}`;await new Promise(r=>setTimeout(r,ms))}
