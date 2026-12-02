@@ -57,9 +57,11 @@ small,.m{color:var(--mu);font-size:13px}
  <label>Model Gemini</label><input id="cm">
  <div class="r"><button id="cs">Lưu cài đặt</button></div></div></section>
 </main>
+<div id="lb" hidden style="position:fixed;inset:0;background:#000;z-index:9;touch-action:none;overflow:hidden"><img id="li" alt="" style="position:absolute;top:0;left:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none"><button id="lx" style="position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px">Đóng</button><p id="lt" style="position:fixed;bottom:90px;left:16px;right:16px;color:#fff;text-align:center"></p></div>
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
+const loc={};
 let cfg=Object.assign({o:location.hostname.split('.')[0],r:location.pathname.split('/')[1]||'',b:'main',t:'',gk:'',gm:'gemini-3.1-flash-lite'},J('cfg')),
 plants=J('pl')||[],remote={plants:[],entries:[]},pend=[],cur=null,pts=[],img=null,drag=-1,aiRes=null;
 const save=()=>{localStorage.setItem('pl',JSON.stringify(plants));localStorage.setItem('cfg',JSON.stringify(cfg))};
@@ -80,8 +82,8 @@ function render(){
  $('#sy').textContent='Đồng bộ'+(pend.length?` (${pend.length})`:'');
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
  $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
- $('#el').innerHTML=es.map(e=>{const p=plants.find(x=>x.id==e.plantId)||{},th=e.u?URL.createObjectURL(e.thumb):e.th,fu=e.u?URL.createObjectURL(e.blob):e.img;
-  return `<div class="e c"><div style="position:relative"><img src="${th}" data-f="${fu}" onclick="open(this.dataset.f)"><span class="bd">Day ${dayN(p,e.ts)}</span></div><div><b>${esc(p.n)}</b> · ngày ${dayN(p,e.ts)}<br>${e.h!=null?e.h+' cm · ':''}${new Date(e.ts).toLocaleDateString('vi-VN')}${e.u?' (chờ đồng bộ)':''}<br><small>${esc(e.note)}</small><br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button></div></div>`}).join('')||'<p class="m">Chưa có ảnh nào.</p>';
+ $('#el').innerHTML=es.map(e=>{const p=plants.find(x=>x.id==e.plantId)||{},L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):e.th,fu=L?URL.createObjectURL(L.blob):e.img;
+  return `<div class="e c"><div style="position:relative"><img src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><span class="bd">Day ${dayN(p,e.ts)}</span></div><div><b>${esc(p.n)}</b> · ngày ${dayN(p,e.ts)}<br>${e.h!=null?e.h+' cm · ':''}${new Date(e.ts).toLocaleDateString('vi-VN')}${e.u?' (chờ đồng bộ)':''}<br><small>${esc(e.note)}</small><br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button></div></div>`}).join('')||'<p class="m">Chưa có ảnh nào.</p>';
  const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
  $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''} <button class="g" onclick="ep('${p.id}')">Sửa</button> <button class="g" onclick="rm('${p.id}')">Xóa cây</button></div>`}).join('')}</div>`).join('');
  ['o:co','r:cr','b:cb','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
@@ -130,10 +132,23 @@ $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHu
   plants.forEach(p=>{const i=d.plants.findIndex(x=>x.id==p.id);if(i<0)d.plants.push(p);else if((p.u||0)>=(d.plants[i].u||0))d.plants[i]=p});
   await blob('data.json',JSON.stringify(d),'utf-8');
   const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree}),c=await gh('/git/commits',{message:'Nhat ky '+new Date().toISOString().slice(0,10),tree:t.sha,parents:[base]});
-  await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH');for(const p of pend)await delP(p.id);pend=[];remote=d;render();alert('Đã đồng bộ. Trang công khai cập nhật sau khoảng 1–2 phút.')}
+  await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH');for(const p of pend){loc[p.id]=p;await delP(p.id)}pend=[];remote=d;render();alert('Đã đồng bộ. Trang công khai cập nhật sau khoảng 1–2 phút.')}
  catch(x){alert('Lỗi đồng bộ: '+x.message)}render()};
 (async()=>{render();try{const r=await fetch('data.json?'+Date.now());if(r.ok)remote=await r.json()}catch{}
  (remote.plants||[]).forEach(p=>{const i=plants.findIndex(x=>x.id==p.id);if(i<0)plants.push(p);else if((p.u||0)>(plants[i].u||0))plants[i]=p});pend=await allP();save();render()})();
+const lb=$('#lb'),li=$('#li'),P=new Map();let T={s:1,x:0,y:0,f:1},lastTap=0,moved=0;
+const tf=()=>li.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s})`;
+function zoomAt(cx,cy,ns){ns=Math.max(T.f*.8,Math.min(T.f*8,ns));const k=ns/T.s;T.x=cx-(cx-T.x)*k;T.y=cy-(cy-T.y)*k;T.s=ns;tf()}
+function show(src){$('#lt').textContent='';lb.hidden=false;
+ li.onload=()=>{T.f=T.s=Math.min(innerWidth/li.naturalWidth,innerHeight/li.naturalHeight);T.x=(innerWidth-li.naturalWidth*T.s)/2;T.y=(innerHeight-li.naturalHeight*T.s)/2;tf()};
+ li.onerror=()=>$('#lt').textContent='Không tải được ảnh. Nếu vừa đồng bộ, đợi 1–2 phút để GitHub Pages build xong rồi thử lại.';li.src=src}
+lb.onpointerdown=e=>{if(e.target.id=='lx')return;lb.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=0};
+lb.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+ if(P.size==1){T.x+=n[0]-o[0];T.y+=n[1]-o[1];moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);P.set(e.pointerId,n);tf()}
+ else if(P.size==2){const q=[...P.entries()].find(([i])=>i!=e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]);P.set(e.pointerId,n);moved=99;zoomAt((n[0]+q[0])/2,(n[1]+q[1])/2,T.s*Math.hypot(n[0]-q[0],n[1]-q[1])/(d0||1))}};
+lb.onpointerup=lb.onpointercancel=e=>{P.delete(e.pointerId);if(!P.size&&moved<8&&e.target.id!='lx'){const t=Date.now();if(t-lastTap<300)zoomAt(e.clientX,e.clientY,T.s>T.f*1.3?T.f:T.f*3);lastTap=t}};
+lb.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.15:.87))};
+$('#lx').onclick=()=>{lb.hidden=true;li.removeAttribute('src')};
 async function rm(pid,eid){
  if(!confirm(eid?'Xóa ảnh này?':'Xóa cây này và toàn bộ ảnh của nó?'))return;
  const hit=e=>e.plantId==pid&&(!eid||e.id==eid),inRemote=(remote.entries||[]).some(hit)||(!eid&&(remote.plants||[]).some(p=>p.id==pid));
@@ -151,7 +166,7 @@ $('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid),
  if(es.length<2)return alert('Cần ít nhất 2 ảnh.');
  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt)return alert('Trình duyệt chưa hỗ trợ quay video.');
  $('#mk').disabled=true;const ms=Math.max(100,+$('#sp').value*1000),bm=[];
- try{for(const[i,e]of es.entries()){$('#tm').textContent=`Tải ảnh ${i+1}/${es.length}...`;bm.push(await createImageBitmap(e.u?e.blob:await(await fetch(e.img)).blob()))}
+ try{for(const[i,e]of es.entries()){$('#tm').textContent=`Tải ảnh ${i+1}/${es.length}...`;bm.push(await createImageBitmap(e.u?e.blob:loc[e.id]?loc[e.id].blob:await(await fetch(e.img)).blob()))}
   const c=document.createElement('canvas'),x=c.getContext('2d'),ch=[];c.width=bm[0].width&~1;c.height=bm[0].height&~1;
   const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:4e6}),fin=new Promise(r=>rec.onstop=r);rec.ondataavailable=v=>v.data.size&&ch.push(v.data);rec.start();
   for(const[i,e]of es.entries()){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);const b=bm[i],k=Math.min(c.width/b.width,c.height/b.height);x.drawImage(b,(c.width-b.width*k)/2,(c.height-b.height*k)/2,b.width*k,b.height*k);
