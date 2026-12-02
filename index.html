@@ -68,18 +68,18 @@ small,.m{color:var(--mu);font-size:13px}
 </section>
 <section id="s3"><div class="c">
  <small>GitHub: dùng fine-grained token, chỉ cấp quyền Contents (Read and write) cho đúng repo này.</small>
- <label>Tài khoản GitHub</label><input id="co"><label>Tên repo</label><input id="cr"><label>Nhánh</label><input id="cb">
+ <label>Tài khoản GitHub</label><input id="co"><label>Tên repo</label><input id="cr"><label>Nhánh</label><input id="cb"><label>Repo lưu ảnh (để trống = cùng repo của app)</label><input id="cp" placeholder="vd: nhat-ky-anh-2027">
  <label>GitHub token</label><input id="ct" type="password">
  <label>Gemini API key (tùy chọn)</label><input id="ck" type="password">
  <label>Model Gemini</label><input id="cm">
- <div class="r"><button id="cs">Lưu cài đặt</button></div></div></section>
+ <div class="r"><button id="cs">Lưu cài đặt</button><button class="g" id="cz">Kiểm tra dung lượng</button></div><p id="sz" class="m"></p></div></section>
 </main>
 <div id="lb" hidden style="position:fixed;inset:0;background:#000;z-index:9;touch-action:none;overflow:hidden"><img id="li" alt="" style="position:absolute;top:0;left:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none"><button id="lx" style="position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px">Đóng</button><p id="lt" style="position:fixed;bottom:90px;left:16px;right:16px;color:#fff;text-align:center"></p></div>
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
 const loc={},OP=new Set();
-let cfg=Object.assign({o:location.hostname.split('.')[0],r:location.pathname.split('/')[1]||'',b:'main',t:'',gk:'',gm:'gemini-3.1-flash-lite'},J('cfg')),
+let cfg=Object.assign({o:location.hostname.split('.')[0],r:location.pathname.split('/')[1]||'',b:'main',pr:'',t:'',gk:'',gm:'gemini-3.1-flash-lite'},J('cfg')),
 plants=J('pl')||[],remote={plants:[],entries:[]},pend=[],cur=null,pts=[],img=null,drag=-1,aiRes=null;
 const save=()=>{localStorage.setItem('pl',JSON.stringify(plants));localStorage.setItem('cfg',JSON.stringify(cfg))};
 const db=new Promise(r=>{const q=indexedDB.open('nk',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>r(q.result)});
@@ -96,7 +96,7 @@ tg=(d,id)=>{if(d.open){OP.add(id);const b=d.querySelector('.zb');if(!b.innerHTML
 function sub(a,id){const n=LIM[id]||30,sh=a.slice(-n),o=a.length-sh.length;return `<div class="zz">${o?`<button class="g" style="display:block;margin:0 auto 6px;position:relative;background:var(--cd)" onclick="more('${id}')">Xem thêm ${o} mục cũ hơn</button>`:''}${sh.map((e,k)=>zi(e,o+k)).join('')||'<p class="m">Chưa có dữ liệu.</p>'}</div>`}
 function zi(e,i){const p=plants.find(x=>x.id==e.plantId)||{},d=new Date(e.ts).toLocaleDateString('vi-VN'),n=dayN(p,e.ts),sd=i%2?' rt':'',x=`<br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button>`,m=`<br><small>${d}${e.u?' (chờ đồng bộ)':''}${e.note?' · '+esc(e.note):''}</small>`;
  if(e.ev)return `<div class="zi ${e.ev=='Phun thuốc'?'sp':'ev'}${sd}"><b>Day ${n}</b> · ${esc(e.ev)}${m}${x}</div>`;
- const L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):e.th,fu=L?URL.createObjectURL(L.blob):e.img;
+ const L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):iu(e,'th'),fu=L?URL.createObjectURL(L.blob):iu(e,'img');
  return `<div class="zi${sd}"><img loading="lazy" decoding="async" src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><b>Day ${n}</b>${e.h!=null?' · '+e.h+' cm':''}${m}${x}</div>`}
 function render(){
  const a=$('#pl').value,j=$('#jf').value;
@@ -113,7 +113,7 @@ function render(){
    return `<details class="c" ${OP.has(p.id)?'open':''} ontoggle="tg(this,'${p.id}')"><summary><b>${esc(p.n)}</b> · ${ph.length} ảnh${ph.length?` · ngày ${dayN(p,ph[0].ts)}${l?`, ${l.h} cm`:''}`:''}</summary><div class="zb">${OP.has(p.id)?sub(items(p.id),p.id):''}</div></details>`}).join('')+'</div>').join('')||'<p class="m">Chưa có cây nào.</p>'}
  const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
  $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''} <button class="g" onclick="ep('${p.id}')">Sửa</button> <button class="g" onclick="rm('${p.id}')">Xóa cây</button></div>`}).join('')}</div>`).join('');
- ['o:co','r:cr','b:cb','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
+ ['o:co','r:cr','b:cb','pr:cp','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
 }
 function chart(es,p){const d=es.filter(e=>e.h!=null).map(e=>[dayN(p,e.ts),e.h]).filter(a=>a[0]!=='?').sort((a,b)=>a[0]-b[0]);
  if(d.length<2)return '<p class="m">Cần ít nhất 2 lần đo (và ngày trồng) để vẽ biểu đồ.</p>';
@@ -125,7 +125,7 @@ function ep(id){const p=plants.find(x=>x.id==id);ed=id;$('#pn').value=p.n;$('#ps
 $('#ap').onclick=()=>{const n=$('#pn').value.trim();if(!n)return;const v={n,s:$('#ps').value.trim(),d:$('#pd').value,u:Date.now()};
  if(ed){Object.assign(plants.find(x=>x.id==ed),v);ed=null;$('#ap').textContent='Thêm'}else plants.push({id:'c'+Date.now().toString(36),...v});
  save();['#pn','#ps','#pd'].forEach(i=>$(i).value='');render()};
-$('#cs').onclick=()=>{[['o','co'],['r','cr'],['b','cb'],['t','ct'],['gk','ck'],['gm','cm']].forEach(([k,i])=>cfg[k]=$('#'+i).value.trim());save();alert('Đã lưu cài đặt')};
+$('#cs').onclick=()=>{[['o','co'],['r','cr'],['b','cb'],['pr','cp'],['t','ct'],['gk','ck'],['gm','cm']].forEach(([k,i])=>cfg[k]=$('#'+i).value.trim());save();alert('Đã lưu cài đặt')};
 const hints=['Chạm điểm chuẩn 1 (vd vạch 10 cm trên thước)','Chạm điểm chuẩn 2 (vd vạch 40 cm)','Chạm GỐC cây','Chạm NGỌN cây','Xong. Kéo các điểm để chỉnh.'];
 function draw(){const c=$('#cv'),x=c.getContext('2d');c.width=img.width;c.height=img.height;x.drawImage(img,0,0);const R=Math.max(6,img.width/90),col=['#ffb300','#ffb300','#ff4081','#ff4081'];
  pts.forEach((p,i)=>{x.fillStyle=x.strokeStyle=col[i];x.lineWidth=R/3;if(i%2){x.beginPath();x.moveTo(...pts[i-1]);x.lineTo(...p);x.stroke()}x.beginPath();x.arc(p[0],p[1],R,0,7);x.fill()});
@@ -151,20 +151,27 @@ $('#eb').onclick=async()=>{const pl=plants.find(p=>p.id==$('#pl').value);if(!pl)
  const k=(pl.s||'').trim().toLowerCase(),tg=$('#eall').checked&&k?plants.filter(p=>(p.s||'').trim().toLowerCase()==k):[pl];
  for(const[i,p]of tg.entries()){const e={id:Date.now().toString(36)+i,plantId:p.id,ts:new Date($('#ed').value+'T12:00').getTime(),ev:$('#ev').value,note:$('#en').value,h:null};await putP(e);pend.push(e)}
  $('#en').value='';render();alert('Đã lưu sự kiện cho '+tg.length+' cây. Bấm Đồng bộ để đưa lên GitHub.')};
-const H=()=>({Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'}),U=p=>`https://api.github.com/repos/${cfg.o}/${cfg.r}${p}`;
-async function gh(p,body,m){const r=await fetch(U(p),{method:m||(body?'POST':'GET'),headers:H(),body:body&&JSON.stringify(body)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,150));return r.json()}
+const H=()=>({Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'}),U=(p,r)=>`https://api.github.com/repos/${cfg.o}/${r||cfg.r}${p}`;
+async function gh(p,body,m,r){const x=await fetch(U(p,r),{method:m||(body?'POST':'GET'),headers:H(),body:body?JSON.stringify(body):null});if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,150));return x.json()}
+async function commit(r,fs,msg){const base=(await gh('/git/ref/heads/'+cfg.b,null,null,r)).object.sha,bc=await gh('/git/commits/'+base,null,null,r),tree=[];
+ for(const f of fs)tree.push(f.del?{path:f.path,mode:'100644',type:'blob',sha:null}:{path:f.path,mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content:f.content,encoding:f.enc},null,r)).sha});
+ const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree},null,r),c=await gh('/git/commits',{message:msg,tree:t.sha,parents:[base]},null,r);
+ await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH',r)}
+async function getD(){const x=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}}
+const iu=(e,k)=>e.rp&&e.rp!=cfg.r?`https://${cfg.o}.github.io/${e.rp}/${e[k]}`:e[k];
+async function sz(r){const x=await fetch(U('',r),{headers:cfg.t?H():{}});if(!x.ok)throw new Error(x.status);return(await x.json()).size/1024}
+const warn=async r=>{try{const m=await sz(r);return m>800?`\nCảnh báo: repo ảnh "${r}" đã dùng khoảng ${Math.round(m)} MB. Hãy tạo repo mới và đổi ở Cài đặt.`:''}catch{return ''}};
+$('#cz').onclick=async()=>{const r=cfg.pr||cfg.r;try{$('#sz').textContent=`Repo "${r}": khoảng ${Math.round(await sz(r))} MB / 1024 MB (số liệu GitHub có thể trễ vài phút).`}catch(x){$('#sz').textContent='Không đọc được: '+x.message}};
 $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');if(!pend.length&&!confirm('Không có ảnh mới. Chỉ đồng bộ danh sách cây?'))return;
  $('#sy').textContent='Đang gửi...';
- try{const base=(await gh('/git/ref/heads/'+cfg.b)).object.sha,bc=await gh('/git/commits/'+base);let d={plants:[],entries:[]};
-  const rr=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});if(rr.ok)d=await rr.json();
-  const tree=[],blob=async(path,content,enc)=>tree.push({path,mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content,encoding:enc})).sha});
+ try{const pr=cfg.pr||cfg.r,d=await getD(),fs=[];
   for(const p of pend){if(p.ev){d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,ev:p.ev,note:p.note,h:null});continue}const t=new Date(p.ts),dir=`photos/${p.plantId}/${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}/${p.id}`;
-   await blob(dir+'.jpg',await b64(p.blob),'base64');await blob(dir+'_t.jpg',await b64(p.thumb),'base64');
-   d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,h:p.h,note:p.note,ai:p.ai,img:dir+'.jpg',th:dir+'_t.jpg'})}
+   fs.push({path:dir+'.jpg',content:await b64(p.blob),enc:'base64'},{path:dir+'_t.jpg',content:await b64(p.thumb),enc:'base64'});
+   d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,h:p.h,note:p.note,ai:p.ai,img:dir+'.jpg',th:dir+'_t.jpg',rp:pr})}
   plants.forEach(p=>{const i=d.plants.findIndex(x=>x.id==p.id);if(i<0)d.plants.push(p);else if((p.u||0)>=(d.plants[i].u||0))d.plants[i]=p});
-  await blob('data.json',JSON.stringify(d),'utf-8');
-  const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree}),c=await gh('/git/commits',{message:'Nhat ky '+new Date().toISOString().slice(0,10),tree:t.sha,parents:[base]});
-  await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH');for(const p of pend){loc[p.id]=p;await delP(p.id)}pend=[];remote=d;render();alert('Đã đồng bộ. Trang công khai cập nhật sau khoảng 1–2 phút.')}
+  const dj={path:'data.json',content:JSON.stringify(d),enc:'utf-8'},msg='Nhat ky '+new Date().toISOString().slice(0,10);
+  if(pr==cfg.r)await commit(cfg.r,[...fs,dj],msg);else{if(fs.length)await commit(pr,fs,msg);await commit(cfg.r,[dj],msg)}
+  for(const p of pend){loc[p.id]=p;await delP(p.id)}pend=[];remote=d;render();alert('Đã đồng bộ. Trang công khai cập nhật sau khoảng 1–2 phút.'+await warn(pr))}
  catch(x){alert('Lỗi đồng bộ: '+x.message)}render()};
 (async()=>{render();try{const r=await fetch('data.json?'+Date.now());if(r.ok)remote=await r.json()}catch{}
  (remote.plants||[]).forEach(p=>{const i=plants.findIndex(x=>x.id==p.id);if(i<0)plants.push(p);else if((p.u||0)>(plants[i].u||0))plants[i]=p});pend=await allP();save();render()})();
@@ -185,19 +192,17 @@ async function rm(pid,eid){
  if(!confirm(eid?'Xóa ảnh này?':'Xóa cây này và toàn bộ ảnh của nó?'))return;
  const hit=e=>e.plantId==pid&&(!eid||e.id==eid),inRemote=(remote.entries||[]).some(hit)||(!eid&&(remote.plants||[]).some(p=>p.id==pid));
  if(inRemote&&(!cfg.t||!cfg.o||!cfg.r))return alert('Mục này đã đồng bộ lên GitHub, cần điền GitHub token ở Cài đặt để xóa.');
- try{if(inRemote){const base=(await gh('/git/ref/heads/'+cfg.b)).object.sha,bc=await gh('/git/commits/'+base);let d={plants:[],entries:[]};
-   const rr=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});if(rr.ok)d=await rr.json();
-   const tree=[];d.entries.filter(hit).forEach(e=>e.img&&tree.push({path:e.img,mode:'100644',type:'blob',sha:null},{path:e.th,mode:'100644',type:'blob',sha:null}));
+ try{if(inRemote){const d=await getD(),by={},msg='Xoa '+(eid?'anh':'cay');
+   d.entries.filter(hit).forEach(e=>{if(e.img){const r=e.rp||cfg.r;(by[r]=by[r]||[]).push({path:e.img,del:1},{path:e.th,del:1})}});
    d.entries=d.entries.filter(e=>!hit(e));if(!eid)d.plants=d.plants.filter(p=>p.id!=pid);
-   tree.push({path:'data.json',mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content:JSON.stringify(d),encoding:'utf-8'})).sha});
-   const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree}),c=await gh('/git/commits',{message:'Xoa '+(eid?'anh':'cay'),tree:t.sha,parents:[base]});
-   await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH');remote=d}
+   for(const r in by)if(r!=cfg.r)await commit(r,by[r],msg);
+   await commit(cfg.r,[...(by[cfg.r]||[]),{path:'data.json',content:JSON.stringify(d),enc:'utf-8'}],msg);remote=d}
   for(const e of pend.filter(hit))await delP(e.id);pend=pend.filter(e=>!hit(e));if(!eid)plants=plants.filter(p=>p.id!=pid);save();render()}
  catch(x){alert('Lỗi xóa: '+x.message)}}
 $('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid),es=all().filter(e=>e.plantId==pid&&!e.ev).sort((a,b)=>a.ts-b.ts);
  if(es.length<2)return alert('Cần ít nhất 2 ảnh.');
  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt)return alert('Trình duyệt chưa hỗ trợ quay video.');
- $('#mk').disabled=true;const ms=Math.max(100,+$('#sp').value*1000),gb=async e=>createImageBitmap(e.u?e.blob:loc[e.id]?loc[e.id].blob:await(await fetch(e.img)).blob());
+ $('#mk').disabled=true;const ms=Math.max(100,+$('#sp').value*1000),gb=async e=>createImageBitmap(e.u?e.blob:loc[e.id]?loc[e.id].blob:await(await fetch(iu(e,'img'))).blob());
  try{const b0=await gb(es[0]);
   const c=document.createElement('canvas'),x=c.getContext('2d'),ch=[];c.width=b0.width&~1;c.height=b0.height&~1;b0.close();
   const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:4e6}),fin=new Promise(r=>rec.onstop=r);rec.ondataavailable=v=>v.data.size&&ch.push(v.data);rec.start();
