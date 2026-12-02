@@ -35,6 +35,7 @@ details .c{border:0;padding:0;margin:0}summary{cursor:pointer;padding:6px 0}
 .zi.rt img{margin-left:0}
 .zi .g{padding:2px 8px;font-size:12px;margin-top:4px}
 .ch{display:inline-block;padding:4px 10px;margin:4px 4px 0 0;border:1px solid var(--bd);border-radius:14px;font-size:13px;cursor:pointer}.ch.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.bt{display:block;padding:10px 14px;border-radius:8px;background:var(--ac);color:var(--bg);font-weight:600;text-align:center;text-decoration:none}
 small,.m{color:var(--mu);font-size:13px}
 </style></head><body>
 <header><span>Nhật ký cây</span><button class="g" id="sy">Đồng bộ</button></header>
@@ -69,7 +70,11 @@ small,.m{color:var(--mu);font-size:13px}
  <label>Loài</label><select id="pss"></select><input id="ps" placeholder="Hoặc gõ loài mới (vd: Hoa ly, Cà chua)" style="margin-top:6px"><label>Ngày trồng</label><input id="pd" type="date">
  <div class="r"><button id="ap">Thêm</button></div></div><div id="pg"></div>
 </section>
-<section id="s3"><div class="c">
+<section id="s3"><div class="c"><b>Mã nguồn trên GitHub</b><p class="m" id="gl" style="word-break:break-all"></p>
+ <div class="r"><a class="bt" id="gh1" target="_blank" rel="noopener">Mở GitHub</a><a class="bt" id="gz" target="_blank" rel="noopener" style="background:none;color:var(--ac);border:1px solid var(--ac)">Tải ZIP</a></div>
+ <div class="r"><button class="g" id="gc">Sao chép lệnh clone</button></div>
+ <small>Clone hoặc tải ZIP sẽ lấy cả ảnh đang nằm trong repo này.</small><p class="m" id="gp"></p></div>
+ <div class="c">
  <small>GitHub: dùng fine-grained token, chỉ cấp quyền Contents (Read and write) cho đúng repo này.</small>
  <label>Tài khoản GitHub</label><input id="co"><label>Tên repo</label><input id="cr"><label>Nhánh</label><input id="cb"><label>Repo lưu ảnh (để trống = cùng repo của app)</label><input id="cp" placeholder="vd: nhat-ky-anh-2027">
  <label>GitHub token</label><input id="ct" type="password">
@@ -104,6 +109,9 @@ function match(e){const p=plants.find(x=>x.id==e.plantId)||{},q=nz($('#q').value
  return q.every(w=>h.includes(w))&&(!a||ds>=a)&&(!b||ds<=b)}
 $('#q').oninput=$('#d1').onchange=$('#d2').onchange=()=>render();
 $('#qx').onclick=()=>{$('#q').value=$('#d1').value=$('#d2').value='';render()};
+const GH=location.hostname.endsWith('github.io'),GO=GH?location.hostname.split('.')[0]:cfg.o,GR=GH?(location.pathname.split('/')[1]||GO+'.github.io'):cfg.r,GU=`https://github.com/${GO}/${GR}`;
+if(GO&&GR){$('#gh1').href=GU;$('#gz').href=`${GU}/archive/refs/heads/${cfg.b||'main'}.zip`;$('#gl').textContent=GU}
+$('#gc').onclick=async()=>{const c=`git clone ${GU}.git`;try{await navigator.clipboard.writeText(c);alert('Đã sao chép: '+c)}catch{prompt('Sao chép lệnh clone:',c)}};
 const LIM={},items=id=>all().filter(e=>e.plantId==id).sort((x,y)=>x.ts-y.ts),more=id=>{LIM[id]=(LIM[id]||30)+30;render()},
 tg=(d,id)=>{if(d.open){OP.add(id);const b=d.querySelector('.zb');if(!b.innerHTML)b.innerHTML=sub(items(id),id)}else OP.delete(id)};
 function sub(a,id,sp){const n=LIM[id]||30,sh=a.slice(-n),o=a.length-sh.length;return `<div class="zz">${o?`<button class="g" style="display:block;margin:0 auto 6px;position:relative;background:var(--cd)" onclick="more('${id}')">Xem thêm ${o} mục cũ hơn</button>`:''}${sh.map((e,k)=>zi(e,o+k,sp)).join('')||'<p class="m">Chưa có dữ liệu.</p>'}</div>`}
@@ -129,6 +137,8 @@ function render(){
  const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
  $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''} <button class="g" onclick="ep('${p.id}')">Sửa</button> <button class="g" onclick="rm('${p.id}')">Xóa cây</button></div>`}).join('')}</div>`).join('');
  if(document.activeElement.id!='ca')$('#ca').checked=!!cfg.ca;
+ const rs=[...new Set([...(remote.entries||[]).map(e=>e.rp),cfg.pr].filter(r=>r&&r!=GR))];
+ $('#gp').innerHTML=rs.length?'Ảnh còn nằm ở repo khác: '+rs.map(r=>`<a href="https://github.com/${esc(GO)}/${esc(r)}" target="_blank" rel="noopener">${esc(r)}</a>`).join(', '):'';
  ['o:co','r:cr','b:cb','pr:cp','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
 }
 function chart(es,p){const d=es.filter(e=>e.h!=null).map(e=>[dayN(p,e.ts),e.h]).filter(a=>a[0]!=='?').sort((a,b)=>a[0]-b[0]);
