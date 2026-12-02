@@ -34,6 +34,7 @@ details .c{border:0;padding:0;margin:0}summary{cursor:pointer;padding:6px 0}
 .zi img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;margin:0 0 4px auto}
 .zi.rt img{margin-left:0}
 .zi .g{padding:2px 8px;font-size:12px;margin-top:4px}
+.ch{display:inline-block;padding:4px 10px;margin:4px 4px 0 0;border:1px solid var(--bd);border-radius:14px;font-size:13px;cursor:pointer}.ch.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
 small,.m{color:var(--mu);font-size:13px}
 </style></head><body>
 <header><span>Nhật ký cây</span><button class="g" id="sy">Đồng bộ</button></header>
@@ -51,13 +52,15 @@ small,.m{color:var(--mu);font-size:13px}
   <canvas id="cv"></canvas>
   <label>Khoảng cách thật giữa 2 điểm chuẩn (cm)</label><input id="rf" type="number" value="10" step="any">
   <label>Chiều cao (cm): tự tính hoặc nhập tay</label><input id="h" type="number" step="any">
-  <label>Ghi chú</label><textarea id="nt" rows="2"></textarea>
+  <label>Đặc điểm (chạm để chọn)</label><div id="tg"></div><input id="tn" placeholder="Thẻ khác, nhấn Enter" style="margin-top:6px"><label>Ghi chú</label><textarea id="nt" rows="2"></textarea>
   <div class="r"><button class="g" id="rs">Đặt lại điểm</button><button class="g" id="ai">AI phân tích</button></div>
   <p id="ao" class="m"></p>
   <button id="sv" style="width:100%">Lưu</button>
  </div>
 </section>
-<section id="s1"><div class="c"><label>Cây</label><select id="jf"></select><div id="ch"></div></div>
+<section id="s1"><div class="c"><label>Cây</label><select id="jf"></select>
+ <label>Tìm theo ghi chú, đặc điểm, loài, sự kiện</label><input id="q" placeholder="vd: lá non, héo, bón phân">
+ <div class="r"><input id="d1" type="date"><input id="d2" type="date"><button class="g" id="qx">Xóa lọc</button></div><small id="qc"></small><div id="ch"></div></div>
  <div class="c" id="tl" hidden><div class="r"><div><label>Giây mỗi ảnh</label><input id="sp" type="number" value="0.4" step="0.1" min="0.1"></div><button id="mk">Tạo timelapse</button></div>
   <p id="tm" class="m"></p><video id="vd" controls playsinline hidden style="width:100%;border-radius:8px"></video><a id="dl" hidden>Tải video</a></div>
  <div id="el"></div></section>
@@ -71,7 +74,7 @@ small,.m{color:var(--mu);font-size:13px}
  <label>Tài khoản GitHub</label><input id="co"><label>Tên repo</label><input id="cr"><label>Nhánh</label><input id="cb"><label>Repo lưu ảnh (để trống = cùng repo của app)</label><input id="cp" placeholder="vd: nhat-ky-anh-2027">
  <label>GitHub token</label><input id="ct" type="password">
  <label>Gemini API key (tùy chọn)</label><input id="ck" type="password">
- <label>Model Gemini</label><input id="cm">
+ <label>Model Gemini</label><input id="cm"><label style="display:flex;gap:8px;align-items:center"><input id="ca" type="checkbox" style="width:auto">Tự động phân tích ảnh bằng AI ngay khi chụp</label>
  <div class="r"><button id="cs">Lưu cài đặt</button><button class="g" id="cz">Kiểm tra dung lượng</button></div><p id="sz" class="m"></p></div></section>
 </main>
 <div id="lb" hidden style="position:fixed;inset:0;background:#000;z-index:9;touch-action:none;overflow:hidden"><img id="li" alt="" style="position:absolute;top:0;left:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none"><button id="lx" style="position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px">Đóng</button><p id="lt" style="position:fixed;bottom:90px;left:16px;right:16px;color:#fff;text-align:center"></p></div>
@@ -91,13 +94,23 @@ const all=()=>[...(remote.entries||[]),...pend.map(e=>({...e,u:1}))];
 async function shrink(f,max,q){const bm=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(f)),s=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=bm.width*s|0;c.height=bm.height*s|0;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));render()});
 const opts=()=>{const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim();(g[k.toLowerCase()]=g[k.toLowerCase()]||{n:k,a:[]}).a.push(p)});return Object.values(g).map(x=>`<optgroup label="${esc(x.n)}">${x.a.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('')};
+const TAGS=['Lá non','Lá héo','Vàng lá','Ra nụ','Nở hoa','Ra quả','Sâu bệnh'],ST=new Set();
+function chips(){$('#tg').innerHTML=[...new Set([...TAGS,...ST])].map(t=>`<span class="ch${ST.has(t)?' on':''}" data-t="${esc(t)}">${esc(t)}</span>`).join('')}
+$('#tg').onclick=e=>{const t=e.target.dataset.t;if(!t)return;ST.has(t)?ST.delete(t):ST.add(t);chips()};
+$('#tn').onkeydown=e=>{const v=e.target.value.trim();if(e.key=='Enter'&&v){ST.add(v);e.target.value='';chips()}};chips();
+const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+function match(e){const p=plants.find(x=>x.id==e.plantId)||{},q=nz($('#q').value).split(/\s+/).filter(Boolean),a=$('#d1').value,b=$('#d2').value,t=new Date(e.ts),ds=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),
+ h=nz([p.n,p.s,e.note,e.ev,(e.tg||[]).join(' '),e.ai&&[e.ai.species,e.ai.stage,e.ai.note].join(' ')].join(' '));
+ return q.every(w=>h.includes(w))&&(!a||ds>=a)&&(!b||ds<=b)}
+$('#q').oninput=$('#d1').onchange=$('#d2').onchange=()=>render();
+$('#qx').onclick=()=>{$('#q').value=$('#d1').value=$('#d2').value='';render()};
 const LIM={},items=id=>all().filter(e=>e.plantId==id).sort((x,y)=>x.ts-y.ts),more=id=>{LIM[id]=(LIM[id]||30)+30;render()},
 tg=(d,id)=>{if(d.open){OP.add(id);const b=d.querySelector('.zb');if(!b.innerHTML)b.innerHTML=sub(items(id),id)}else OP.delete(id)};
-function sub(a,id){const n=LIM[id]||30,sh=a.slice(-n),o=a.length-sh.length;return `<div class="zz">${o?`<button class="g" style="display:block;margin:0 auto 6px;position:relative;background:var(--cd)" onclick="more('${id}')">Xem thêm ${o} mục cũ hơn</button>`:''}${sh.map((e,k)=>zi(e,o+k)).join('')||'<p class="m">Chưa có dữ liệu.</p>'}</div>`}
-function zi(e,i){const p=plants.find(x=>x.id==e.plantId)||{},d=new Date(e.ts).toLocaleDateString('vi-VN'),n=dayN(p,e.ts),sd=i%2?' rt':'',x=`<br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button>`,m=`<br><small>${d}${e.u?' (chờ đồng bộ)':''}${e.note?' · '+esc(e.note):''}</small>`;
- if(e.ev)return `<div class="zi ${e.ev=='Phun thuốc'?'sp':'ev'}${sd}"><b>Day ${n}</b> · ${esc(e.ev)}${m}${x}</div>`;
+function sub(a,id,sp){const n=LIM[id]||30,sh=a.slice(-n),o=a.length-sh.length;return `<div class="zz">${o?`<button class="g" style="display:block;margin:0 auto 6px;position:relative;background:var(--cd)" onclick="more('${id}')">Xem thêm ${o} mục cũ hơn</button>`:''}${sh.map((e,k)=>zi(e,o+k,sp)).join('')||'<p class="m">Chưa có dữ liệu.</p>'}</div>`}
+function zi(e,i,sp){const p=plants.find(x=>x.id==e.plantId)||{},d=new Date(e.ts).toLocaleDateString('vi-VN'),n=dayN(p,e.ts),sd=i%2?' rt':'',x=`<br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button>`,m=`<br><small>${d}${e.u?' (chờ đồng bộ)':''}${e.note?' · '+esc(e.note):''}</small>${(e.tg||[]).length?'<br><small>#'+e.tg.map(esc).join(' #')+'</small>':''}`;
+ if(e.ev)return `<div class="zi ${e.ev=='Phun thuốc'?'sp':'ev'}${sd}"><b>${sp?esc(p.n)+' · ':''}Day ${n}</b> · ${esc(e.ev)}${m}${x}</div>`;
  const L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):iu(e,'th'),fu=L?URL.createObjectURL(L.blob):iu(e,'img');
- return `<div class="zi${sd}"><img loading="lazy" decoding="async" src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><b>Day ${n}</b>${e.h!=null?' · '+e.h+' cm':''}${m}${x}</div>`}
+ return `<div class="zi${sd}"><img loading="lazy" decoding="async" src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><b>${sp?esc(p.n)+' · ':''}Day ${n}</b>${e.h!=null?' · '+e.h+' cm':''}${m}${x}</div>`}
 function render(){
  const a=$('#pl').value,j=$('#jf').value;
  $('#pl').innerHTML=opts()||'<option value="">Hãy thêm cây ở tab Cây</option>';$('#pl').value=a;
@@ -107,12 +120,15 @@ function render(){
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
  $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
  const gj={};
- if($('#jf').value)$('#el').innerHTML=sub(items($('#jf').value),$('#jf').value);
+ const act=$('#q').value.trim()||$('#d1').value||$('#d2').value;$('#qc').textContent='';
+ if(act){const rs=es.filter(match).reverse();$('#qc').textContent=`Tìm thấy ${rs.length} mục`;$('#el').innerHTML=sub(rs,'q',!$('#jf').value)}
+ else if($('#jf').value)$('#el').innerHTML=sub(items($('#jf').value),$('#jf').value);
  else{plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(gj[k]=gj[k]||{n:p.s||'Chưa rõ loài',a:[]}).a.push(p)});
   $('#el').innerHTML=Object.values(gj).map(x=>`<div class="tk"><h3 style="margin:10px 0 6px">${esc(x.n)}</h3>`+x.a.map(p=>{const pe=es.filter(e=>e.plantId==p.id),ph=pe.filter(e=>!e.ev),l=ph.find(e=>e.h!=null);
    return `<details class="c" ${OP.has(p.id)?'open':''} ontoggle="tg(this,'${p.id}')"><summary><b>${esc(p.n)}</b> · ${ph.length} ảnh${ph.length?` · ngày ${dayN(p,ph[0].ts)}${l?`, ${l.h} cm`:''}`:''}</summary><div class="zb">${OP.has(p.id)?sub(items(p.id),p.id):''}</div></details>`}).join('')+'</div>').join('')||'<p class="m">Chưa có cây nào.</p>'}
  const g={};plants.forEach(p=>{const k=(p.s||'Chưa rõ loài').trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
  $('#pg').innerHTML=Object.values(g).map(a=>`<div class="c"><b>${esc(a[0].s||'Chưa rõ loài')}</b> (${a.length} cây)${a.map(p=>{const l=all().filter(e=>e.plantId==p.id&&e.h!=null).sort((x,y)=>y.ts-x.ts)[0];return `<div>${esc(p.n)}: ngày ${dayN(p,Date.now())}${l?`, cao ${l.h} cm`:''} <button class="g" onclick="ep('${p.id}')">Sửa</button> <button class="g" onclick="rm('${p.id}')">Xóa cây</button></div>`}).join('')}</div>`).join('');
+ if(document.activeElement.id!='ca')$('#ca').checked=!!cfg.ca;
  ['o:co','r:cr','b:cb','pr:cp','t:ct','gk:ck','gm:cm'].forEach(x=>{const[k,i]=x.split(':');if(document.activeElement.id!=i)$('#'+i).value=cfg[k]||''});
 }
 function chart(es,p){const d=es.filter(e=>e.h!=null).map(e=>[dayN(p,e.ts),e.h]).filter(a=>a[0]!=='?').sort((a,b)=>a[0]-b[0]);
@@ -125,7 +141,7 @@ function ep(id){const p=plants.find(x=>x.id==id);ed=id;$('#pn').value=p.n;$('#ps
 $('#ap').onclick=()=>{const n=$('#pn').value.trim();if(!n)return;const v={n,s:$('#ps').value.trim(),d:$('#pd').value,u:Date.now()};
  if(ed){Object.assign(plants.find(x=>x.id==ed),v);ed=null;$('#ap').textContent='Thêm'}else plants.push({id:'c'+Date.now().toString(36),...v});
  save();['#pn','#ps','#pd'].forEach(i=>$(i).value='');render()};
-$('#cs').onclick=()=>{[['o','co'],['r','cr'],['b','cb'],['pr','cp'],['t','ct'],['gk','ck'],['gm','cm']].forEach(([k,i])=>cfg[k]=$('#'+i).value.trim());save();alert('Đã lưu cài đặt')};
+$('#cs').onclick=()=>{[['o','co'],['r','cr'],['b','cb'],['pr','cp'],['t','ct'],['gk','ck'],['gm','cm']].forEach(([k,i])=>cfg[k]=$('#'+i).value.trim());cfg.ca=$('#ca').checked;save();alert('Đã lưu cài đặt')};
 const hints=['Chạm điểm chuẩn 1 (vd vạch 10 cm trên thước)','Chạm điểm chuẩn 2 (vd vạch 40 cm)','Chạm GỐC cây','Chạm NGỌN cây','Xong. Kéo các điểm để chỉnh.'];
 function draw(){const c=$('#cv'),x=c.getContext('2d');c.width=img.width;c.height=img.height;x.drawImage(img,0,0);const R=Math.max(6,img.width/90),col=['#ffb300','#ffb300','#ff4081','#ff4081'];
  pts.forEach((p,i)=>{x.fillStyle=x.strokeStyle=col[i];x.lineWidth=R/3;if(i%2){x.beginPath();x.moveTo(...pts[i-1]);x.lineTo(...p);x.stroke()}x.beginPath();x.arc(p[0],p[1],R,0,7);x.fill()});
@@ -137,13 +153,13 @@ $('#cv').onpointermove=e=>{if(drag<0)return;const[x,y]=pos(e);pts[drag]=[x,y];dr
 $('#cv').onpointerup=()=>drag=-1;
 $('#rs').onclick=()=>{pts=[];draw()};$('#rf').oninput=()=>img&&draw();
 $('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!$('#pl').value)return alert('Hãy thêm cây ở tab Cây trước.');
- cur={blob:await shrink(f,1600,.8),thumb:await shrink(f,400,.7)};img=await createImageBitmap(cur.blob);pts=[];aiRes=null;$('#h').value='';$('#nt').value='';$('#ao').textContent='';$('#ms').hidden=false;draw()};
-$('#sv').onclick=async()=>{const h=$('#h').value,e={id:Date.now().toString(36),plantId:$('#pl').value,ts:Date.now(),h:h===''?null:+h,note:$('#nt').value,ai:aiRes,blob:cur.blob,thumb:cur.thumb};
+ cur={blob:await shrink(f,1600,.8),thumb:await shrink(f,400,.7)};img=await createImageBitmap(cur.blob);pts=[];aiRes=null;ST.clear();chips();$('#h').value='';$('#nt').value='';$('#ao').textContent='';$('#ms').hidden=false;draw();if(cfg.ca&&cfg.gk)$('#ai').onclick()};
+$('#sv').onclick=async()=>{const h=$('#h').value,e={id:Date.now().toString(36),plantId:$('#pl').value,ts:Date.now(),h:h===''?null:+h,note:$('#nt').value,ai:aiRes,tg:[...ST],blob:cur.blob,thumb:cur.thumb};
  await putP(e);pend.push(e);$('#ms').hidden=true;$('#f').value='';render();alert('Đã lưu trên máy. Bấm Đồng bộ để đưa lên GitHub.')};
 $('#ai').onclick=async()=>{if(!cfg.gk)return alert('Nhập Gemini API key ở tab Cài đặt.');$('#ao').textContent='Đang phân tích...';
- try{const P='Ảnh nhật ký sinh trưởng cây, có thể có thước cuộn cạnh cây. Chỉ trả JSON: {"species":"tên loài tiếng Việt hoặc null","stage":"giai đoạn: mầm/nụ/lá/hoa/quả...","ruler_cm":"số cm trên thước ngang ngọn cây, hoặc null nếu không đọc chắc chắn","note":"nhận xét ngắn"}. Không chắc thì để null.';
+ try{const P='Ảnh nhật ký sinh trưởng cây, có thể có thước cuộn cạnh cây. Chỉ trả JSON: {"species":"tên loài tiếng Việt hoặc null","stage":"giai đoạn: mầm/nụ/lá/hoa/quả...","ruler_cm":"số cm trên thước ngang ngọn cây, hoặc null nếu không đọc chắc chắn","note":"nhận xét ngắn","tags":["thẻ ngắn tiếng Việt mô tả điều nhìn thấy, vd: lá non, lá héo, vàng lá, ra nụ, nở hoa, ra quả, đốm lá, sâu bệnh"]}. Không chắc thì để null.';
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.gm}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.gk},body:JSON.stringify({contents:[{parts:[{text:P},{inline_data:{mime_type:'image/jpeg',data:await b64(cur.blob)}}]}],generationConfig:{responseMimeType:'application/json'}})}),j=await r.json();
-  if(j.error)throw new Error(j.error.message);aiRes=JSON.parse(j.candidates[0].content.parts[0].text);const p=plants.find(p=>p.id==$('#pl').value),rc=parseFloat(aiRes.ruler_cm);
+  if(j.error)throw new Error(j.error.message);aiRes=JSON.parse(j.candidates[0].content.parts[0].text);(aiRes.tags||[]).forEach(t=>ST.add(String(t).trim()));chips();const p=plants.find(p=>p.id==$('#pl').value),rc=parseFloat(aiRes.ruler_cm);
   $('#ao').innerHTML=`Loài: <b>${esc(aiRes.species)}</b> · ${esc(aiRes.stage)} · thước: ${isNaN(rc)?'?':rc} cm<br>${esc(aiRes.note)}<br><button class="g" id="u1">Dùng số thước</button> <button class="g" id="u2">Gán loài cho cây</button>`;
   $('#u1').onclick=()=>isNaN(rc)||($('#h').value=rc);$('#u2').onclick=()=>{if(p&&aiRes.species){p.s=aiRes.species;p.u=Date.now();save();render()}}}catch(x){$('#ao').textContent='Lỗi AI: '+x.message}};
 $('#ed').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -167,7 +183,7 @@ $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHu
  try{const pr=cfg.pr||cfg.r,d=await getD(),fs=[];
   for(const p of pend){if(p.ev){d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,ev:p.ev,note:p.note,h:null});continue}const t=new Date(p.ts),dir=`photos/${p.plantId}/${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}/${p.id}`;
    fs.push({path:dir+'.jpg',content:await b64(p.blob),enc:'base64'},{path:dir+'_t.jpg',content:await b64(p.thumb),enc:'base64'});
-   d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,h:p.h,note:p.note,ai:p.ai,img:dir+'.jpg',th:dir+'_t.jpg',rp:pr})}
+   d.entries.push({id:p.id,plantId:p.plantId,ts:p.ts,h:p.h,note:p.note,ai:p.ai,tg:p.tg,img:dir+'.jpg',th:dir+'_t.jpg',rp:pr})}
   plants.forEach(p=>{const i=d.plants.findIndex(x=>x.id==p.id);if(i<0)d.plants.push(p);else if((p.u||0)>=(d.plants[i].u||0))d.plants[i]=p});
   const dj={path:'data.json',content:JSON.stringify(d),enc:'utf-8'},msg='Nhat ky '+new Date().toISOString().slice(0,10);
   if(pr==cfg.r)await commit(cfg.r,[...fs,dj],msg);else{if(fs.length)await commit(pr,fs,msg);await commit(cfg.r,[dj],msg)}
