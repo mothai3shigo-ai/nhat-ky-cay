@@ -23,6 +23,7 @@ Không ghi token hay API key vào file này.
 - Đo chiều cao: chạm 2 điểm trên vật chuẩn (vd thước cuộn) và nhập khoảng cách thật, rồi chạm gốc và ngọn cây. Có thể gõ tay số cm.
 - Hiện "Day N" tính từ ngày trồng. Sửa ngày trồng thì mọi ảnh cũ tự đổi theo.
 - AI (Gemini, tùy chọn): đoán loài, giai đoạn, đọc số trên thước và gợi ý thẻ đặc điểm. Kết quả chỉ để tham khảo, tôi xác nhận trước khi lưu. Có thể bật tự động phân tích ngay khi chụp (tab Cài đặt).
+- Chẩn đoán sâu bệnh bằng AI (cháy lá, vàng lá, rệp, bọ trĩ...): liệt kê tối đa 3 khả năng, cách kiểm tra thêm và hướng xử lý ưu tiên không dùng hóa chất. Chỉ để tham khảo, không nêu tên thuốc hay liều. Kết quả lưu theo từng ảnh và tìm kiếm được.
 - Thẻ đặc điểm khi chụp: Lá non, Lá héo, Vàng lá, Ra nụ, Nở hoa, Ra quả, Sâu bệnh, hoặc gõ thẻ khác. Dùng để tìm kiếm sau này.
 - Tìm kiếm trong tab Nhật ký: theo từ khóa (ghi chú, thẻ, loài, kết quả AI, sự kiện; không cần gõ dấu) và theo khoảng ngày, trong tất cả cây hoặc một cây.
 - Ghi sự kiện bón phân, phun thuốc theo ngày (có thể áp dụng cho mọi cây cùng loài). Chỉ ghi khi bấm Lưu sự kiện.
@@ -62,7 +63,7 @@ Repo ảnh chỉ cần README lúc tạo. Thư mục `photos/` do app tự tạo
 - Chụp và Lưu: ảnh nằm trên máy (đang ghi "chờ đồng bộ"). Bấm **Đồng bộ** thì đẩy lên GitHub trong một commit.
 - Ghi lên GitHub cần token. Xem ảnh công khai thì không cần đăng nhập gì.
 - Mỗi mốc ảnh có trường `rp` ghi tên repo chứa ảnh. Ảnh cũ không có `rp` thì app hiểu là nằm cùng repo app.
-- Cấu trúc `data.json`: `plants` (id, n tên, s loài, d ngày trồng, u thời điểm sửa) và `entries` (ảnh: id, plantId, ts, h chiều cao, note, tg thẻ, ai kết quả AI, img, th, rp; sự kiện: thêm `ev`).
+- Cấu trúc `data.json`: `plants` (id, n tên, s loài, d ngày trồng, u thời điểm sửa) và `entries` (ảnh: id, plantId, ts, h chiều cao, note, tg thẻ, ai kết quả AI, dx chẩn đoán sâu bệnh, img, th, rp; sự kiện: thêm `ev`).
 
 ## Cài đặt từ đầu
 
