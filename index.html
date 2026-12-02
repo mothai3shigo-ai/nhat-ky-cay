@@ -62,7 +62,7 @@ small,.m{color:var(--mu);font-size:13px}
 </section>
 <section id="s1"><div class="c"><label>Cây</label><select id="jf"></select>
  <label>Tìm theo ghi chú, đặc điểm, loài, sự kiện</label><input id="q" placeholder="vd: lá non, héo, bón phân">
- <div class="r"><input id="d1" type="date"><input id="d2" type="date"><button class="g" id="qx">Xóa lọc</button></div><small id="qc"></small><div id="ch"></div></div>
+ <div class="r"><input id="d1" type="date"><input id="d2" type="date"><button class="g" id="qx">Xóa lọc</button></div><small id="qc"></small><div id="qt"></div><div id="ch"></div></div>
  <div class="c" id="tl" hidden><div class="r"><div><label>Giây mỗi ảnh</label><input id="sp" type="number" value="0.4" step="0.1" min="0.1"></div><button id="mk">Tạo timelapse</button></div>
   <p id="tm" class="m"></p><video id="vd" controls playsinline hidden style="width:100%;border-radius:8px"></video><a id="dl" hidden>Tải video</a></div>
  <div id="el"></div></section>
@@ -106,9 +106,10 @@ $('#tg').onclick=e=>{const t=e.target.dataset.t;if(!t)return;ST.has(t)?ST.delete
 $('#tn').onkeydown=e=>{const v=e.target.value.trim();if(e.key=='Enter'&&v){ST.add(v);e.target.value='';chips()}};chips();
 const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 function match(e){const p=plants.find(x=>x.id==e.plantId)||{},q=nz($('#q').value).split(/\s+/).filter(Boolean),a=$('#d1').value,b=$('#d2').value,t=new Date(e.ts),ds=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),
- h=nz([p.n,p.s,e.note,e.ev,(e.tg||[]).join(' '),e.ai&&[e.ai.species,e.ai.stage,e.ai.note].join(' '),e.dx&&(e.dx.possible||[]).map(x=>x.name).join(' ')].join(' '));
+ h=nz([p.n,p.s,e.note,e.ev,(e.tg||[]).join(' '),e.ai&&[e.ai.species,e.ai.stage,e.ai.note].join(' '),e.dx&&(e.dx.possible||[]).map(x=>x.name+' '+x.evidence).join(' '),e.dx&&(e.dx.actions||[]).join(' ')].join(' '));
  return q.every(w=>h.includes(w))&&(!a||ds>=a)&&(!b||ds<=b)}
 $('#q').oninput=$('#d1').onchange=$('#d2').onchange=()=>render();
+$('#qt').onclick=e=>{const t=e.target.dataset.q;if(t){$('#q').value=t;render()}};
 $('#qx').onclick=()=>{$('#q').value=$('#d1').value=$('#d2').value='';render()};
 const GH=location.hostname.endsWith('github.io'),GO=GH?location.hostname.split('.')[0]:cfg.o,GR=GH?(location.pathname.split('/')[1]||GO+'.github.io'):cfg.r,GU=`https://github.com/${GO}/${GR}`;
 if(GO&&GR){$('#gh1').href=GU;$('#gz').href=`${GU}/archive/refs/heads/${cfg.b||'main'}.zip`;$('#gl').textContent=GU}
@@ -135,6 +136,8 @@ function render(){
  $('#sy').textContent='Đồng bộ'+(pend.length?` (${pend.length})`:'');
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
  $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
+ const tc={};all().forEach(e=>[...(e.tg||[]),...((e.dx&&e.dx.possible)||[]).map(x=>x.name)].forEach(t=>{t=String(t).trim();if(t)tc[t]=(tc[t]||0)+1}));
+ $('#qt').innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([t,n])=>`<span class="ch" data-q="${esc(t)}">${esc(t)} ${n}</span>`).join('');
  const gj={};
  const act=$('#q').value.trim()||$('#d1').value||$('#d2').value;$('#qc').textContent='';
  if(act){const rs=es.filter(match).reverse();$('#qc').textContent=`Tìm thấy ${rs.length} mục`;$('#el').innerHTML=sub(rs,'q',!$('#jf').value)}
