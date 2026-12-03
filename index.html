@@ -26,12 +26,14 @@ details .c{border:0;padding:0;margin:0}summary{cursor:pointer;padding:6px 0}
 .tk{border-left:2px solid var(--bd);margin:0 0 6px 6px;padding-left:10px}
 .zz{position:relative;padding:4px 0}
 .zz:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bd)}
-.zi{position:relative;width:50%;padding:8px 20px 10px 0;text-align:right;line-height:1.35}
-.zi.rt{margin-left:50%;padding:8px 0 10px 20px;text-align:left}
-.zi:after{content:'';position:absolute;top:18px;right:-7px;width:12px;height:12px;border-radius:50%;background:var(--ac);border:2px solid var(--cd)}
-.zi.rt:after{right:auto;left:-7px}
+.zi{position:relative;display:flex;align-items:flex-start;padding:8px 0 10px;line-height:1.35}
+.zi.rt{flex-direction:row-reverse}
+.zi>div{width:50%;padding:0 18px;min-width:0}
+.zp{text-align:right}.zt{text-align:left;padding-top:2px}
+.zi.rt .zp{text-align:left}.zi.rt .zt{text-align:right}
+.zi:after{content:'';position:absolute;top:18px;left:50%;margin-left:-7px;width:12px;height:12px;border-radius:50%;background:var(--ac);border:2px solid var(--cd)}
 .zi.ev:after{background:#ba7517}.zi.sp:after{background:#d85a30}
-.zi img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;margin:0 0 4px auto}
+.zi img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;margin-left:auto}
 .zi.rt img{margin-left:0}
 .zi .g{padding:2px 8px;font-size:12px;margin-top:4px}
 .ch{display:inline-block;padding:4px 10px;margin:4px 4px 0 0;border:1px solid var(--bd);border-radius:14px;font-size:13px;cursor:pointer}.ch.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
@@ -75,6 +77,8 @@ small,.m{color:var(--mu);font-size:13px}
  <div class="r"><a class="bt" id="gh1" target="_blank" rel="noopener">Mở GitHub</a><a class="bt" id="gz" target="_blank" rel="noopener" style="background:none;color:var(--ac);border:1px solid var(--ac)">Tải ZIP</a></div>
  <div class="r"><button class="g" id="gc">Sao chép lệnh clone</button></div>
  <small>Clone hoặc tải ZIP sẽ lấy cả ảnh đang nằm trong repo này.</small><p class="m" id="gp"></p></div>
+ <div class="c"><b>Khôi phục ảnh đã xóa</b><p class="m">Tìm các ảnh đã xóa bằng nút Xóa của app (trong 10 lần xóa gần nhất) và đưa lại. Cần điền GitHub token.</p>
+ <div class="r"><button class="g" id="rb">Tìm ảnh đã xóa</button></div><div id="rl"></div></div>
  <div class="c">
  <small>GitHub: dùng fine-grained token, chỉ cấp quyền Contents (Read and write) cho đúng repo này.</small>
  <label>Tài khoản GitHub</label><input id="co"><label>Tên repo</label><input id="cr"><label>Nhánh</label><input id="cb"><label>Repo lưu ảnh (để trống = cùng repo của app)</label><input id="cp" placeholder="vd: nhat-ky-anh-2027">
@@ -125,9 +129,9 @@ const LIM={},items=id=>all().filter(e=>e.plantId==id).sort((x,y)=>x.ts-y.ts),mor
 tg=(d,id)=>{if(d.open){OP.add(id);const b=d.querySelector('.zb');if(!b.innerHTML)b.innerHTML=sub(items(id),id)}else OP.delete(id)};
 function sub(a,id,sp){const n=LIM[id]||30,sh=a.slice(-n),o=a.length-sh.length;return `<div class="zz">${o?`<button class="g" style="display:block;margin:0 auto 6px;position:relative;background:var(--cd)" onclick="more('${id}')">Xem thêm ${o} mục cũ hơn</button>`:''}${sh.map((e,k)=>zi(e,o+k,sp)).join('')||'<p class="m">Chưa có dữ liệu.</p>'}</div>`}
 function zi(e,i,sp){const p=plants.find(x=>x.id==e.plantId)||{},d=new Date(e.ts).toLocaleDateString('vi-VN'),n=dayN(p,e.ts),sd=i%2?' rt':'',x=`<br><button class="g" onclick="rm('${e.plantId}','${e.id}')">Xóa</button>`,m=`<br><small>${d}${e.u?' (chờ đồng bộ)':''}${e.note?' · '+esc(e.note):''}</small>${(e.tg||[]).length?'<br><small>#'+e.tg.map(esc).join(' #')+'</small>':''}${e.dx&&(e.dx.possible||[]).length?'<br><small>Chẩn đoán AI: '+e.dx.possible.map(x=>esc(x.name)).join(', ')+'</small>':''}`;
- if(e.ev)return `<div class="zi ${e.ev=='Phun thuốc'?'sp':'ev'}${sd}"><b>${sp?esc(p.n)+' · ':''}Day ${n}</b> · ${esc(e.ev)}${m}${x}</div>`;
+ if(e.ev)return `<div class="zi ${e.ev=='Phun thuốc'?'sp':'ev'}${sd}"><div class="zp"></div><div class="zt"><b>${sp?esc(p.n)+' · ':''}Day ${n}</b> · ${esc(e.ev)}${m}${x}</div></div>`;
  const L=e.u?e:loc[e.id],th=L?URL.createObjectURL(L.thumb):iu(e,'th'),fu=L?URL.createObjectURL(L.blob):iu(e,'img');
- return `<div class="zi${sd}"><img loading="lazy" decoding="async" src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"><b>${sp?esc(p.n)+' · ':''}Day ${n}</b>${e.h!=null?' · '+e.h+' cm':''}${m}${x}</div>`}
+ return `<div class="zi${sd}"><div class="zp"><img loading="lazy" decoding="async" src="${th}" data-f="${fu}" onclick="show(this.dataset.f)"></div><div class="zt"><b>${sp?esc(p.n)+' · ':''}Day ${n}</b>${e.h!=null?' · '+e.h+' cm':''}${m}${x}</div></div>`}
 function render(){
  const a=$('#pl').value,j=$('#jf').value;
  $('#pl').innerHTML=opts()||'<option value="">Hãy thêm cây ở tab Cây</option>';$('#pl').value=a;
@@ -191,7 +195,7 @@ $('#eb').onclick=async()=>{const pl=plants.find(p=>p.id==$('#pl').value);if(!pl)
 const H=()=>({Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'}),U=(p,r)=>`https://api.github.com/repos/${cfg.o}/${r||cfg.r}${p}`;
 async function gh(p,body,m,r){const x=await fetch(U(p,r),{method:m||(body?'POST':'GET'),headers:H(),body:body?JSON.stringify(body):null});if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,150));return x.json()}
 async function commit(r,fs,msg){const base=(await gh('/git/ref/heads/'+cfg.b,null,null,r)).object.sha,bc=await gh('/git/commits/'+base,null,null,r),tree=[];
- for(const f of fs)tree.push(f.del?{path:f.path,mode:'100644',type:'blob',sha:null}:{path:f.path,mode:'100644',type:'blob',sha:(await gh('/git/blobs',{content:f.content,encoding:f.enc},null,r)).sha});
+ for(const f of fs)tree.push(f.del?{path:f.path,mode:'100644',type:'blob',sha:null}:{path:f.path,mode:'100644',type:'blob',sha:f.sha||(await gh('/git/blobs',{content:f.content,encoding:f.enc},null,r)).sha});
  const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree},null,r),c=await gh('/git/commits',{message:msg,tree:t.sha,parents:[base]},null,r);
  await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH',r)}
 async function getD(){const x=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}}
@@ -225,6 +229,22 @@ lb.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,
 lb.onpointerup=lb.onpointercancel=e=>{P.delete(e.pointerId);if(!P.size&&moved<8&&e.target.id!='lx'){const t=Date.now();if(t-lastTap<300)zoomAt(e.clientX,e.clientY,T.s>T.f*1.3?T.f:T.f*3);lastTap=t}};
 lb.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.15:.87))};
 $('#lx').onclick=()=>{lb.hidden=true;li.removeAttribute('src')};
+let DEL=[];
+const rawAt=async ref=>{const x=await fetch(U('/contents/data.json?ref='+ref),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}};
+function showDel(){$('#rl').innerHTML=DEL.map((it,i)=>{const e=it.e,p=it.plant||plants.find(x=>x.id==e.plantId)||{},pv=e.th&&(!e.rp||e.rp==cfg.r)?`<img src="https://raw.githubusercontent.com/${cfg.o}/${cfg.r}/${it.ref}/${e.th}" style="width:56px;height:56px;object-fit:cover;border-radius:8px" onerror="this.style.display='none'">`:'';
+ return `<div class="e">${pv}<div><b>${esc(p.n||'?')}</b> · Day ${dayN(p,e.ts)} · ${new Date(e.ts).toLocaleDateString('vi-VN')}${e.h!=null?' · '+e.h+' cm':''}<br><small>${esc(e.note||e.ev||'')}</small><br><button class="g" onclick="restore(${i})">Khôi phục</button></div></div>`}).join('')||'<small>Không thấy mục nào đã xóa trong lịch sử gần đây.</small>'}
+$('#rb').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');$('#rl').textContent='Đang tìm trong lịch sử...';
+ try{const cm=(await gh('/commits?path=data.json&per_page=30&sha='+cfg.b)).filter(c=>/^Xoa/.test(c.commit.message)).slice(0,10),seen=new Set(((await getD()).entries||[]).map(e=>e.id));DEL=[];
+  for(const c of cm){const par=c.parents[0].sha,o=await rawAt(par),n=await rawAt(c.sha),ni=new Set(n.entries.map(e=>e.id));
+   for(const e of o.entries)if(!ni.has(e.id)&&!seen.has(e.id)){seen.add(e.id);DEL.push({e,ref:par,plant:n.plants.some(p=>p.id==e.plantId)?null:o.plants.find(p=>p.id==e.plantId)})}}
+  showDel()}catch(x){$('#rl').textContent='Lỗi: '+x.message}};
+async function restore(i){const it=DEL[i],e=it.e,r=e.rp||cfg.r;
+ try{const fs=[];if(e.img)for(const p of[e.img,e.th]){const cs=await gh('/commits?path='+encodeURIComponent(p)+'&per_page=2&sha='+cfg.b,null,null,r),b=await gh('/contents/'+p.split('/').map(encodeURIComponent).join('/')+'?ref='+(cs[1]||cs[0]).sha,null,null,r);fs.push({path:p,sha:b.sha})}
+  const d=await getD();if(!d.entries.some(x=>x.id==e.id))d.entries.push(e);if(it.plant&&!d.plants.some(p=>p.id==it.plant.id))d.plants.push(it.plant);
+  const dj={path:'data.json',content:JSON.stringify(d),enc:'utf-8'},msg='Khoi phuc anh';
+  if(fs.length&&r!=cfg.r)await commit(r,fs,msg);await commit(cfg.r,r==cfg.r?[...fs,dj]:[dj],msg);
+  if(it.plant&&!plants.some(p=>p.id==it.plant.id))plants.push(it.plant);remote=d;save();DEL.splice(i,1);showDel();render();alert('Đã khôi phục. Ảnh hiện lại sau 1–2 phút khi Pages build xong.')}
+ catch(x){alert('Lỗi khôi phục: '+x.message)}}
 async function rm(pid,eid){
  if(!confirm(eid?'Xóa ảnh này?':'Xóa cây này và toàn bộ ảnh của nó?'))return;
  const hit=e=>e.plantId==pid&&(!eid||e.id==eid),inRemote=(remote.entries||[]).some(hit)||(!eid&&(remote.plants||[]).some(p=>p.id==pid));
