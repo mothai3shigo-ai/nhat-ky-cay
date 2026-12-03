@@ -205,7 +205,7 @@ async function commit1(r,fs,msg){const base=(await gh('/git/ref/heads/'+cfg.b,nu
  for(const f of fs)tree.push(f.del?{path:f.path,mode:'100644',type:'blob',sha:null}:{path:f.path,mode:'100644',type:'blob',sha:f.sha||(await gh('/git/blobs',{content:f.content,encoding:f.enc},null,r)).sha});
  const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree},null,r),c=await gh('/git/commits',{message:msg,tree:t.sha,parents:[base]},null,r);
  await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH',r)}
-async function getD(){const x=await fetch(U('/contents/data.json?ref='+cfg.b),{cache:'no-store',headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}}
+async function getD(){const x=await fetch(U('/contents/data.json?ref='+cfg.b),{cache:'no-store',headers:{...H(),Accept:'application/vnd.github.raw+json'}});if(x.status==404)return{plants:[],entries:[]};if(!x.ok)throw new Error('Không đọc được data.json ('+x.status+')');return x.json()}
 const iu=(e,k)=>e.rp&&e.rp!=cfg.r?`https://${cfg.o}.github.io/${e.rp}/${e[k]}`:e[k];
 async function sz(r){const x=await fetch(U('',r),{cache:'no-store',headers:cfg.t?H():{}});if(!x.ok)throw new Error(x.status);return(await x.json()).size/1024}
 const warn=async r=>{try{const m=await sz(r);return m>800?`\nCảnh báo: repo ảnh "${r}" đã dùng khoảng ${Math.round(m)} MB. Hãy tạo repo mới và đổi ở Cài đặt.`:''}catch{return ''}};
@@ -221,7 +221,7 @@ $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHu
   if(pr==cfg.r)await commit(cfg.r,[...fs,dj],msg);else{if(fs.length)await commit(pr,fs,msg);await commit(cfg.r,[dj],msg)}
   for(const p of pend){loc[p.id]=p;await delP(p.id)}pend=[];remote=d;render();alert('Đã đồng bộ. Trang công khai cập nhật sau khoảng 1–2 phút.'+await warn(pr))}
  catch(x){alert('Lỗi đồng bộ: '+x.message)}render()};
-(async()=>{render();try{const r=await fetch('data.json?'+Date.now());if(r.ok)remote=await r.json()}catch{}
+(async()=>{render();try{if(cfg.t&&cfg.o&&cfg.r)remote=await getD();else{const r=await fetch('data.json?'+Date.now());if(r.ok)remote=await r.json()}}catch{try{const r=await fetch('data.json?'+Date.now());if(r.ok)remote=await r.json()}catch{}}
  (remote.plants||[]).forEach(p=>{const i=plants.findIndex(x=>x.id==p.id);if(i<0)plants.push(p);else if((p.u||0)>(plants[i].u||0))plants[i]=p});pend=await allP();save();render()})();
 const lb=$('#lb'),li=$('#li'),P=new Map();let T={s:1,x:0,y:0,f:1},lastTap=0,moved=0;
 const tf=()=>li.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s})`;
@@ -272,13 +272,14 @@ async function purge(hE,hP){const d=await getD(),by={},msg='Xoa han';
  for(const r in by)if(r!=cfg.r)await commit(r,by[r],msg);
  await commit(cfg.r,[...(by[cfg.r]||[]),{path:'data.json',content:JSON.stringify(d),enc:'utf-8'}],msg);remote=d}
 async function rm(pid,eid){
- if(!confirm(eid?'Chuyển ảnh này vào thùng rác?':'Chuyển cây này cùng toàn bộ ảnh vào thùng rác?'))return;
+ if(!confirm(eid?'Chuyển mục này vào thùng rác?':'Chuyển cây này cùng toàn bộ ảnh vào thùng rác?'))return;
  const ts=Date.now(),hit=e=>e.plantId==pid&&(!eid||e.id==eid),inRemote=(remote.entries||[]).some(hit)||(!eid&&(remote.plants||[]).some(p=>p.id==pid));
- if(inRemote&&(!cfg.t||!cfg.o||!cfg.r))return alert('Mục này đã đồng bộ lên GitHub, cần điền GitHub token ở Cài đặt.');
+ if(inRemote&&(!cfg.t||!cfg.o||!cfg.r))return alert('Mục này đã đồng bộ lên GitHub, cần điền GitHub token ở Cài đặt để xóa.');
+ const re=(remote.entries||[]).filter(hit),pl=eid?null:plants.find(x=>x.id==pid),pe=pend.filter(hit);
+ re.forEach(e=>e.del=ts);if(pl){pl.del=ts;pl.u=ts}pend=pend.filter(e=>!hit(e));render();
  try{if(inRemote)await mut(d=>{d.entries.filter(hit).forEach(e=>e.del=ts);if(!eid){const p=d.plants.find(x=>x.id==pid);if(p){p.del=ts;p.u=ts}}},'Xoa mem');
-  for(const e of pend.filter(hit))await delP(e.id);pend=pend.filter(e=>!hit(e));
-  if(!eid){const p=plants.find(x=>x.id==pid);if(p){p.del=ts;p.u=ts}}save();render()}
- catch(x){alert('Lỗi xóa: '+x.message)}}
+  for(const e of pe)await delP(e.id);save();render();alert('Đã chuyển vào thùng rác.')}
+ catch(x){re.forEach(e=>delete e.del);if(pl)delete pl.del;pend.push(...pe);render();alert('Lỗi xóa: '+x.message+'. Mục đã được hiện lại.')}}
 function showTrash(){const es=(remote.entries||[]).filter(e=>e.del),ps=plants.filter(p=>p.del);
  $('#tr').innerHTML=((ps.length||es.length)?`<div class="r"><button class="g" onclick="trash('pa')">Xóa hẳn tất cả</button></div>`:'')
  +ps.map(p=>`<div class="e"><div><b>Cây ${esc(p.n)}</b> ${esc(p.s||'')}<br><button class="g" onclick="trash('rp','${p.id}')">Khôi phục</button> <button class="g" onclick="trash('pp','${p.id}')">Xóa hẳn</button></div></div>`).join('')
