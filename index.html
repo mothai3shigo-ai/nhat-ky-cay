@@ -193,14 +193,15 @@ $('#eb').onclick=async()=>{const pl=plants.find(p=>p.id==$('#pl').value);if(!pl)
  for(const[i,p]of tg.entries()){const e={id:Date.now().toString(36)+i,plantId:p.id,ts:new Date($('#ed').value+'T12:00').getTime(),ev:$('#ev').value,note:$('#en').value,h:null};await putP(e);pend.push(e)}
  $('#en').value='';render();alert('Đã lưu sự kiện cho '+tg.length+' cây. Bấm Đồng bộ để đưa lên GitHub.')};
 const H=()=>({Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'}),U=(p,r)=>`https://api.github.com/repos/${cfg.o}/${r||cfg.r}${p}`;
-async function gh(p,body,m,r){const x=await fetch(U(p,r),{method:m||(body?'POST':'GET'),headers:H(),body:body?JSON.stringify(body):null});if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,150));return x.json()}
-async function commit(r,fs,msg){const base=(await gh('/git/ref/heads/'+cfg.b,null,null,r)).object.sha,bc=await gh('/git/commits/'+base,null,null,r),tree=[];
+async function gh(p,body,m,r){const x=await fetch(U(p,r),{method:m||(body?'POST':'GET'),headers:H(),cache:'no-store',body:body?JSON.stringify(body):null});if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,150));return x.json()}
+async function commit(r,fs,msg){for(let k=0;;k++){try{return await commit1(r,fs,msg)}catch(e){if(k>=2||!/fast forward/i.test(e.message))throw e;await new Promise(z=>setTimeout(z,1500))}}}
+async function commit1(r,fs,msg){const base=(await gh('/git/ref/heads/'+cfg.b,null,null,r)).object.sha,bc=await gh('/git/commits/'+base,null,null,r),tree=[];
  for(const f of fs)tree.push(f.del?{path:f.path,mode:'100644',type:'blob',sha:null}:{path:f.path,mode:'100644',type:'blob',sha:f.sha||(await gh('/git/blobs',{content:f.content,encoding:f.enc},null,r)).sha});
  const t=await gh('/git/trees',{base_tree:bc.tree.sha,tree},null,r),c=await gh('/git/commits',{message:msg,tree:t.sha,parents:[base]},null,r);
  await gh('/git/refs/heads/'+cfg.b,{sha:c.sha},'PATCH',r)}
-async function getD(){const x=await fetch(U('/contents/data.json?ref='+cfg.b),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}}
+async function getD(){const x=await fetch(U('/contents/data.json?ref='+cfg.b),{cache:'no-store',headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}}
 const iu=(e,k)=>e.rp&&e.rp!=cfg.r?`https://${cfg.o}.github.io/${e.rp}/${e[k]}`:e[k];
-async function sz(r){const x=await fetch(U('',r),{headers:cfg.t?H():{}});if(!x.ok)throw new Error(x.status);return(await x.json()).size/1024}
+async function sz(r){const x=await fetch(U('',r),{cache:'no-store',headers:cfg.t?H():{}});if(!x.ok)throw new Error(x.status);return(await x.json()).size/1024}
 const warn=async r=>{try{const m=await sz(r);return m>800?`\nCảnh báo: repo ảnh "${r}" đã dùng khoảng ${Math.round(m)} MB. Hãy tạo repo mới và đổi ở Cài đặt.`:''}catch{return ''}};
 $('#cz').onclick=async()=>{const r=cfg.pr||cfg.r;try{$('#sz').textContent=`Repo "${r}": khoảng ${Math.round(await sz(r))} MB / 1024 MB (số liệu GitHub có thể trễ vài phút).`}catch(x){$('#sz').textContent='Không đọc được: '+x.message}};
 $('#sy').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');if(!pend.length&&!confirm('Không có ảnh mới. Chỉ đồng bộ danh sách cây?'))return;
@@ -230,7 +231,7 @@ lb.onpointerup=lb.onpointercancel=e=>{P.delete(e.pointerId);if(!P.size&&moved<8&
 lb.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.15:.87))};
 $('#lx').onclick=()=>{lb.hidden=true;li.removeAttribute('src')};
 let DEL=[];
-const rawAt=async ref=>{const x=await fetch(U('/contents/data.json?ref='+ref),{headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}};
+const rawAt=async ref=>{const x=await fetch(U('/contents/data.json?ref='+ref),{cache:'no-store',headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}};
 function showDel(){$('#rl').innerHTML=DEL.map((it,i)=>{const e=it.e,p=it.plant||plants.find(x=>x.id==e.plantId)||{},pv=e.th&&(!e.rp||e.rp==cfg.r)?`<img src="https://raw.githubusercontent.com/${cfg.o}/${cfg.r}/${it.ref}/${e.th}" style="width:56px;height:56px;object-fit:cover;border-radius:8px" onerror="this.style.display='none'">`:'';
  return `<div class="e">${pv}<div><b>${esc(p.n||'?')}</b> · Day ${dayN(p,e.ts)} · ${new Date(e.ts).toLocaleDateString('vi-VN')}${e.h!=null?' · '+e.h+' cm':''}<br><small>${esc(e.note||e.ev||'')}</small><br><button class="g" onclick="restore(${i})">Khôi phục</button></div></div>`}).join('')||'<small>Không thấy mục nào đã xóa trong lịch sử gần đây.</small>'}
 $('#rb').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');$('#rl').textContent='Đang tìm trong lịch sử...';
