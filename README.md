@@ -20,7 +20,7 @@ Không ghi token hay API key vào file này.
 ## Chức năng
 
 - Thêm cây: tên, loài, ngày trồng. Cây cùng loài được gom nhóm.
-- Chụp ảnh bằng camera điện thoại, app tự thu nhỏ (ảnh chính cạnh dài 1600px, thumbnail 400px).
+- Chụp ảnh bằng camera điện thoại (mở app Camera của máy nên lấy nét do máy xử lý), hoặc chọn ảnh có sẵn trong máy. App tự thu nhỏ theo mục Chất lượng ảnh trong Cài đặt: Tiết kiệm 1280 px, Cân bằng 1600 px (mặc định), Nét hơn 2000 px. Thumbnail 400 px.
 - Đo chiều cao: chạm 2 điểm trên vật chuẩn (vd thước cuộn) và nhập khoảng cách thật, rồi chạm gốc và ngọn cây. Có thể gõ tay số cm.
 - Hiện "Day N" tính từ ngày trồng. Sửa ngày trồng thì mọi ảnh cũ tự đổi theo.
 - AI (Gemini, tùy chọn): đoán loài, giai đoạn, đọc số trên thước và gợi ý thẻ đặc điểm. Kết quả chỉ để tham khảo, tôi xác nhận trước khi lưu. Có thể bật tự động phân tích ngay khi chụp (tab Cài đặt).
@@ -28,6 +28,7 @@ Không ghi token hay API key vào file này.
 - Thẻ đặc điểm khi chụp: Lá non, Lá héo, Vàng lá, Ra nụ, Nở hoa, Ra quả, Sâu bệnh, hoặc gõ thẻ khác. Dùng để tìm kiếm sau này.
 - Tìm kiếm trong tab Nhật ký: theo từ khóa (ghi chú, thẻ, loài, kết quả AI, sự kiện; không cần gõ dấu) và theo khoảng ngày, trong tất cả cây hoặc một cây. Dưới ô tìm có các thẻ hay dùng (kèm số lần), chạm vào để tìm nhanh khi chỉ nhớ mang máng.
 - Ghi sự kiện bón phân, phun thuốc theo ngày (có thể áp dụng cho mọi cây cùng loài). Chỉ ghi khi bấm Lưu sự kiện.
+- Các mốc cùng một cây và cùng một ngày (ảnh, bón phân, phun thuốc) nằm cùng một phía, ảnh xếp trước sự kiện.
 - Nhật ký: timeline zig-zag theo từng cây (ảnh một bên trục, ngày, Day, chiều cao, ghi chú bên kia), nhóm theo loài (thân) rồi cây (nhánh). Có biểu đồ chiều cao kèm vạch bón phân, phun thuốc.
 - Trình xem ảnh toàn màn hình có zoom, kéo.
 - Chạy mượt khi nhiều ảnh: ảnh tải lười, chỉ dựng cây đang mở, mỗi cây hiện 30 mốc gần nhất (nút Xem thêm để tải thêm).
