@@ -20,10 +20,10 @@ Không ghi token hay API key vào file này.
 ## Chức năng
 
 - Thêm cây: tên, loài, ngày trồng. Cây cùng loài được gom nhóm.
-- Chụp ảnh bằng camera điện thoại (mở app Camera của máy nên lấy nét do máy xử lý), hoặc chọn ảnh có sẵn trong máy. App tự thu nhỏ theo mục Chất lượng ảnh trong Cài đặt: Tiết kiệm 1280 px, Cân bằng 1600 px (mặc định), Nét hơn 2000 px. Thumbnail 400 px.
+- Chụp ảnh bằng camera điện thoại (mở app Camera của máy nên lấy nét do máy xử lý), hoặc chọn ảnh có sẵn trong máy. App tự thu nhỏ theo mục Chất lượng ảnh trong Cài đặt: Tiết kiệm 1280 px, Cân bằng 1600 px (mặc định), Nét hơn 2000 px. Thumbnail 400 px. Chọn cây ở ô Cây có thể làm trước hoặc sau khi chụp: ô này mặc định để trống, chưa chọn mà bấm Lưu thì app nhắc và giữ nguyên ảnh đang làm dở (tải lại hoặc đóng trang trước khi Lưu thì mất, phải chụp lại).
 - Đo chiều cao: chạm 2 điểm trên vật chuẩn (vd thước cuộn) và nhập khoảng cách thật, rồi chạm gốc và ngọn cây. Có thể gõ tay số cm.
 - Hiện "Day N" tính từ ngày trồng. Sửa ngày trồng thì mọi ảnh cũ tự đổi theo.
-- AI (Gemini, tùy chọn): đoán loài, giai đoạn, đọc số trên thước và gợi ý thẻ đặc điểm. Kết quả chỉ để tham khảo, tôi xác nhận trước khi lưu. Có thể bật tự động phân tích ngay khi chụp (tab Cài đặt).
+- AI (Gemini, tùy chọn): đoán loài, giai đoạn, đọc số trên thước và gợi ý thẻ đặc điểm. Kết quả chỉ để tham khảo, tôi xác nhận trước khi lưu. Có thể bật tự động phân tích ngay khi chụp (tab Cài đặt). Khi bật tự động, AI còn tự chọn nhóm cây: loài trùng với loài đã có thì chọn cây đó (nhiều cây cùng loài thì chọn cây chụp gần nhất), loài mới thì tạo nhóm và cây mới tên theo loài (ngày trồng đặt là ngày chụp, sửa lại ở tab Cây), không nhận ra loài thì cho vào nhóm "Chưa rõ loài". AI báo lỗi thì không tự tạo gì, chọn cây bằng tay. App gửi kèm danh sách loài đã có để AI trả đúng tên, tránh tạo trùng. Có thể đổi lại ở ô Cây trước khi Lưu. Nút "AI phân tích" bấm tay chỉ hiện kết quả, không tự đổi nhóm.
 - Chẩn đoán sâu bệnh bằng AI (cháy lá, vàng lá, rệp, bọ trĩ...): liệt kê tối đa 3 khả năng, cách kiểm tra thêm và hướng xử lý ưu tiên không dùng hóa chất. Chỉ để tham khảo, không nêu tên thuốc hay liều. Kết quả lưu theo từng ảnh và tìm kiếm được.
 - Thẻ đặc điểm khi chụp: Lá non, Lá héo, Vàng lá, Ra nụ, Nở hoa, Ra quả, Sâu bệnh, hoặc gõ thẻ khác. Dùng để tìm kiếm sau này.
 - Tìm kiếm trong tab Nhật ký: theo từ khóa (ghi chú, thẻ, loài, kết quả AI, sự kiện; không cần gõ dấu) và theo khoảng ngày, trong tất cả cây hoặc một cây. Dưới ô tìm có các thẻ hay dùng (kèm số lần), chạm vào để tìm nhanh khi chỉ nhớ mang máng.
@@ -114,6 +114,8 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 | Đồng bộ báo 404 | Sai tên tài khoản, repo hoặc nhánh trong Cài đặt, hoặc token chưa gồm repo đó |
 | Đồng bộ báo 409 hoặc repo trống | Repo chưa có commit nào. Tạo README rồi thử lại |
 | Ảnh vừa đồng bộ chưa hiện trên mạng | Chờ 1–2 phút để Pages build xong rồi tải lại |
+| Bấm Lưu báo "Chưa chọn cây" | Chọn cây ở ô Cây phía trên rồi bấm Lưu lại, ảnh vẫn còn. Chưa có cây thì thêm ở tab Cây rồi quay lại Lưu |
+| AI tạo nhóm mới dù loài đã có, hoặc chọn nhầm cây | AI đặt tên loài lệch so với tên đã lưu. Chọn lại cây ở ô Cây trước khi Lưu. Cây tạo nhầm thì sửa tên loài hoặc xóa ở tab Cây |
 | Hiện "Day ?" | Cây chưa có ngày trồng. Vào tab Cây, Sửa |
 | Ảnh cũ không tìm thấy bằng từ khóa | Ảnh cũ chưa có thẻ hoặc ghi chú. Chỉ tìm được qua ghi chú hoặc kết quả AI nếu từng chạy |
 | Timelapse nhiều ảnh chạy lâu | Video quay theo thời gian thực. Giữ màn hình sáng, đừng chuyển app khác |
@@ -135,3 +137,4 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 
 - (ghi ngày, việc đã làm: tạo repo, đổi repo ảnh, đổi token...)
 - 03/12/2026: README cập nhật theo bản app có tìm kiếm, thẻ đặc điểm, tự động AI khi chụp, nhiều repo ảnh.
+- 03/12/2026: Chụp ảnh không còn bắt buộc chọn cây trước (chọn sau khi chụp được). Bật tự động AI thì tự chọn cây theo loài, loài mới thì tự tạo nhóm. Đã sửa `index.html`, upload đè vào repo app.
