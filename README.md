@@ -33,7 +33,7 @@ Không ghi token hay API key vào file này.
 - Chạy mượt khi nhiều ảnh: ảnh tải lười, chỉ dựng cây đang mở, mỗi cây hiện 30 mốc gần nhất (nút Xem thêm để tải thêm).
 - Tạo video timelapse, mỗi khung có nhãn Day N ở góc trên bên trái.
 - Xóa mềm: nút Xóa chỉ chuyển ảnh hoặc cây vào **Thùng rác** (tab Cài đặt), file vẫn còn trong repo. Từ thùng rác bấm Khôi phục để đưa lại, hoặc Xóa hẳn để xóa file khỏi repo (trang Pages nhẹ đi, nhưng dung lượng repo không giảm vì file vẫn nằm trong lịch sử commit). Sửa cây vẫn có như cũ.
-- Khôi phục ảnh đã xóa nhầm: tab Cài đặt, Khôi phục ảnh đã xóa, Tìm, rồi Khôi phục. App đọc lịch sử commit của GitHub để lấy lại ảnh và mốc nhật ký (chỉ với ảnh xóa bằng nút Xóa của app, trong 10 lần xóa gần nhất).
+- Khôi phục ảnh đã xóa cứng hoặc bị mất khỏi nhật ký: tab Cài đặt, Khôi phục ảnh đã xóa, Tìm. App quét lịch sử commit (các file ảnh đã bị xóa, tối đa khoảng 40 commit gần nhất mỗi repo) và các file ảnh còn trong repo nhưng không có trong `data.json`. Ảnh dựng lại từ tên file có thể mất chiều cao, ghi chú, thẻ nếu không tìm thấy bản `data.json` cũ.
 - Tab Cài đặt có khung Mã nguồn: link GitHub, tải ZIP, sao chép lệnh clone và link các repo chứa ảnh khác (để người xem muốn clone thì tiện).
 - Nhiều repo ảnh: khi repo đầy thì chuyển sang repo mới, ảnh cũ vẫn hiện.
 
