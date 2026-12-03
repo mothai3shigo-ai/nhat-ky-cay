@@ -109,6 +109,7 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 | Triệu chứng | Cách xử lý |
 |---|---|
 | Đồng bộ báo 401 hoặc 403 | Token sai, hết hạn, hoặc chưa có quyền Contents ở đúng repo. Tạo lại hoặc sửa token |
+| Báo 422 "Update is not a fast forward" | GitHub vừa có commit mới nên app đọc phải bản cũ. Bản app mới đã tắt cache và tự thử lại. Nếu vẫn gặp, chờ khoảng 1 phút rồi bấm lại |
 | Đồng bộ báo 404 | Sai tên tài khoản, repo hoặc nhánh trong Cài đặt, hoặc token chưa gồm repo đó |
 | Đồng bộ báo 409 hoặc repo trống | Repo chưa có commit nào. Tạo README rồi thử lại |
 | Ảnh vừa đồng bộ chưa hiện trên mạng | Chờ 1–2 phút để Pages build xong rồi tải lại |
