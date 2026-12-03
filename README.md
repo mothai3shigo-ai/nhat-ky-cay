@@ -28,11 +28,12 @@ Không ghi token hay API key vào file này.
 - Thẻ đặc điểm khi chụp: Lá non, Lá héo, Vàng lá, Ra nụ, Nở hoa, Ra quả, Sâu bệnh, hoặc gõ thẻ khác. Dùng để tìm kiếm sau này.
 - Tìm kiếm trong tab Nhật ký: theo từ khóa (ghi chú, thẻ, loài, kết quả AI, sự kiện; không cần gõ dấu) và theo khoảng ngày, trong tất cả cây hoặc một cây. Dưới ô tìm có các thẻ hay dùng (kèm số lần), chạm vào để tìm nhanh khi chỉ nhớ mang máng.
 - Ghi sự kiện bón phân, phun thuốc theo ngày (có thể áp dụng cho mọi cây cùng loài). Chỉ ghi khi bấm Lưu sự kiện.
-- Nhật ký: timeline zig-zag theo từng cây, nhóm theo loài (thân) rồi cây (nhánh). Có biểu đồ chiều cao kèm vạch bón phân, phun thuốc.
+- Nhật ký: timeline zig-zag theo từng cây (ảnh một bên trục, ngày, Day, chiều cao, ghi chú bên kia), nhóm theo loài (thân) rồi cây (nhánh). Có biểu đồ chiều cao kèm vạch bón phân, phun thuốc.
 - Trình xem ảnh toàn màn hình có zoom, kéo.
 - Chạy mượt khi nhiều ảnh: ảnh tải lười, chỉ dựng cây đang mở, mỗi cây hiện 30 mốc gần nhất (nút Xem thêm để tải thêm).
 - Tạo video timelapse, mỗi khung có nhãn Day N ở góc trên bên trái.
 - Xóa ảnh, xóa cây, sửa cây.
+- Khôi phục ảnh đã xóa nhầm: tab Cài đặt, Khôi phục ảnh đã xóa, Tìm, rồi Khôi phục. App đọc lịch sử commit của GitHub để lấy lại ảnh và mốc nhật ký (chỉ với ảnh xóa bằng nút Xóa của app, trong 10 lần xóa gần nhất).
 - Tab Cài đặt có khung Mã nguồn: link GitHub, tải ZIP, sao chép lệnh clone và link các repo chứa ảnh khác (để người xem muốn clone thì tiện).
 - Nhiều repo ảnh: khi repo đầy thì chuyển sang repo mới, ảnh cũ vẫn hiện.
 
