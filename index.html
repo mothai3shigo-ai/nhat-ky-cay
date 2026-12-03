@@ -77,7 +77,7 @@ small,.m{color:var(--mu);font-size:13px}
  <div class="r"><a class="bt" id="gh1" target="_blank" rel="noopener">Mở GitHub</a><a class="bt" id="gz" target="_blank" rel="noopener" style="background:none;color:var(--ac);border:1px solid var(--ac)">Tải ZIP</a></div>
  <div class="r"><button class="g" id="gc">Sao chép lệnh clone</button></div>
  <small>Clone hoặc tải ZIP sẽ lấy cả ảnh đang nằm trong repo này.</small><p class="m" id="gp"></p></div>
- <div class="c"><b>Khôi phục ảnh đã xóa</b><p class="m">Tìm các ảnh đã xóa bằng nút Xóa của app (trong 10 lần xóa gần nhất) và đưa lại. Cần điền GitHub token.</p>
+ <div class="c"><b>Khôi phục ảnh đã xóa</b><p class="m">Quét lịch sử commit và các repo để tìm ảnh đã xóa cứng, hoặc ảnh còn file trong repo nhưng mất khỏi nhật ký, rồi đưa lại. Có thể mất vài chục giây. Cần điền GitHub token.</p>
  <div class="r"><button class="g" id="rb">Tìm ảnh đã xóa</button></div><div id="rl"></div></div>
  <div class="c"><b>Thùng rác</b><p class="m">Ảnh và cây bạn bấm Xóa nằm ở đây. Chúng chỉ biến khỏi nhật ký, file vẫn còn trong repo cho tới khi bạn bấm Xóa hẳn.</p>
  <div class="r"><button class="g" id="tb">Mở thùng rác</button></div><div id="tr"></div></div>
@@ -234,19 +234,29 @@ lb.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.1
 $('#lx').onclick=()=>{lb.hidden=true;li.removeAttribute('src')};
 let DEL=[];
 const rawAt=async ref=>{const x=await fetch(U('/contents/data.json?ref='+ref),{cache:'no-store',headers:{...H(),Accept:'application/vnd.github.raw+json'}});return x.ok?x.json():{plants:[],entries:[]}};
-function showDel(){$('#rl').innerHTML=DEL.map((it,i)=>{const e=it.e,p=it.plant||plants.find(x=>x.id==e.plantId)||{},pv=e.th&&(!e.rp||e.rp==cfg.r)?`<img src="https://raw.githubusercontent.com/${cfg.o}/${cfg.r}/${it.ref}/${e.th}" style="width:56px;height:56px;object-fit:cover;border-radius:8px" onerror="this.style.display='none'">`:'';
- return `<div class="e">${pv}<div><b>${esc(p.n||'?')}</b> · Day ${dayN(p,e.ts)} · ${new Date(e.ts).toLocaleDateString('vi-VN')}${e.h!=null?' · '+e.h+' cm':''}<br><small>${esc(e.note||e.ev||'')}</small><br><button class="g" onclick="restore(${i})">Khôi phục</button></div></div>`}).join('')||'<small>Không thấy mục nào đã xóa trong lịch sử gần đây.</small>'}
-$('#rb').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');$('#rl').textContent='Đang tìm trong lịch sử...';
- try{const cm=(await gh('/commits?path=data.json&per_page=30&sha='+cfg.b)).filter(c=>/^Xoa/.test(c.commit.message)).slice(0,10),seen=new Set(((await getD()).entries||[]).map(e=>e.id));DEL=[];
+function showDel(){$('#rl').innerHTML=DEL.map((it,i)=>{const e=it.e,p=it.plant||plants.find(x=>x.id==e.plantId)||{},pv=e.th&&!it.exists?`<img src="https://raw.githubusercontent.com/${cfg.o}/${it.r||cfg.r}/${it.ref}/${e.th}" style="width:56px;height:56px;object-fit:cover;border-radius:8px" onerror="this.style.display='none'">`:'';
+ return `<div class="e">${pv}<div><b>${esc(p.n||'?')}</b> · Day ${dayN(p,e.ts)} · ${new Date(e.ts).toLocaleDateString('vi-VN')}${e.h!=null?' · '+e.h+' cm':''}<br><small>${esc(e.note||e.ev||'')}${it.exists?' (file còn trong repo, mất khỏi nhật ký)':''}</small><br><button class="g" onclick="restore(${i})">Khôi phục</button></div></div>`}).join('')||'<small>Không thấy mục nào đã xóa trong lịch sử gần đây.</small>'}
+$('#rb').onclick=async()=>{if(!cfg.t||!cfg.o||!cfg.r)return alert('Điền GitHub ở tab Cài đặt.');$('#rl').textContent='Đang quét lịch sử...';
+ try{const cur=await getD(),have=new Set(cur.entries.map(e=>e.id)),meta={},out=[],isMain=f=>/^photos\/[^\/]+\/[^\/]+\/[^\/_]+\.jpg$/.test(f),
+   mk=(f,r,x)=>{const id=f.split('/').pop().replace('.jpg',''),m=meta[id];return {e:m?m.e:{id,plantId:f.split('/')[1],ts:parseInt(id,36),h:null,note:'(khôi phục từ file ảnh)',img:f,th:f.replace('.jpg','_t.jpg'),rp:r},r,plant:m&&m.plant,...x}};
+  const cm=(await gh('/commits?path=data.json&per_page=100&sha='+cfg.b)).filter(c=>/^Xoa/.test(c.commit.message)).slice(0,30);
   for(const c of cm){const par=c.parents[0].sha,o=await rawAt(par),n=await rawAt(c.sha),ni=new Set(n.entries.map(e=>e.id));
-   for(const e of o.entries)if(!ni.has(e.id)&&!seen.has(e.id)){seen.add(e.id);DEL.push({e,ref:par,plant:n.plants.some(p=>p.id==e.plantId)?null:o.plants.find(p=>p.id==e.plantId)})}}
-  showDel()}catch(x){$('#rl').textContent='Lỗi: '+x.message}};
-async function restore(i){const it=DEL[i],e=it.e,r=e.rp||cfg.r;
- try{const fs=[];if(e.img)for(const p of[e.img,e.th]){const cs=await gh('/commits?path='+encodeURIComponent(p)+'&per_page=2&sha='+cfg.b,null,null,r),b=await gh('/contents/'+p.split('/').map(encodeURIComponent).join('/')+'?ref='+(cs[1]||cs[0]).sha,null,null,r);fs.push({path:p,sha:b.sha})}
-  const d=await getD();if(!d.entries.some(x=>x.id==e.id))d.entries.push(e);if(it.plant&&!d.plants.some(p=>p.id==it.plant.id))d.plants.push(it.plant);
+   for(const e of o.entries)if(!ni.has(e.id)&&!have.has(e.id)&&!meta[e.id])meta[e.id]={e,ref:par,plant:n.plants.some(p=>p.id==e.plantId)?null:o.plants.find(p=>p.id==e.plantId)}}
+  const repos=[...new Set([cfg.r,cfg.pr,...(remote.entries||[]).map(e=>e.rp)].filter(Boolean))],ids=new Set();
+  for(const r of repos){
+   for(const c of await gh('/commits?path=photos&per_page=40&sha='+cfg.b,null,null,r))for(const x of(await gh('/commits/'+c.sha,null,null,r)).files||[])
+    if(x.status=='removed'&&isMain(x.filename)){const id=x.filename.split('/').pop().replace('.jpg','');if(!have.has(id)&&!ids.has(id)){ids.add(id);out.push(mk(x.filename,r,{ref:c.parents[0].sha}))}}
+   for(const t of(await gh('/git/trees/'+cfg.b+'?recursive=1',null,null,r)).tree||[])
+    if(t.type=='blob'&&isMain(t.path)){const id=t.path.split('/').pop().replace('.jpg','');if(!have.has(id)&&!ids.has(id)){ids.add(id);out.push(mk(t.path,r,{exists:1}))}}}
+  Object.values(meta).forEach(m=>{if(!m.e.img&&!ids.has(m.e.id))out.push({e:m.e,ref:m.ref,r:cfg.r,plant:m.plant})});
+  DEL=out;showDel()}catch(x){$('#rl').textContent='Lỗi: '+x.message}};
+async function restore(i){const it=DEL[i],e=it.e,r=it.r||e.rp||cfg.r;
+ try{const fs=[];if(e.img&&!it.exists)for(const p of[e.img,e.th]){const b=await gh('/contents/'+p.split('/').map(encodeURIComponent).join('/')+'?ref='+it.ref,null,null,r);fs.push({path:p,sha:b.sha})}
+  const d=await getD();if(!d.entries.some(x=>x.id==e.id))d.entries.push(e);
+  const pl=it.plant||(d.plants.some(p=>p.id==e.plantId)?null:{id:e.plantId,n:'Cây khôi phục '+e.plantId,s:'',d:'',u:Date.now()});if(pl&&!d.plants.some(p=>p.id==pl.id))d.plants.push(pl);
   const dj={path:'data.json',content:JSON.stringify(d),enc:'utf-8'},msg='Khoi phuc anh';
   if(fs.length&&r!=cfg.r)await commit(r,fs,msg);await commit(cfg.r,r==cfg.r?[...fs,dj]:[dj],msg);
-  if(it.plant&&!plants.some(p=>p.id==it.plant.id))plants.push(it.plant);remote=d;save();DEL.splice(i,1);showDel();render();alert('Đã khôi phục. Ảnh hiện lại sau 1–2 phút khi Pages build xong.')}
+  if(pl&&!plants.some(p=>p.id==pl.id))plants.push(pl);remote=d;save();DEL.splice(i,1);showDel();render();alert('Đã khôi phục. Ảnh hiện lại sau 1–2 phút khi Pages build xong.')}
  catch(x){alert('Lỗi khôi phục: '+x.message)}}
 async function mut(fn,msg){const d=await getD(),dl=fn(d)||[];await commit(cfg.r,[...dl,{path:'data.json',content:JSON.stringify(d),enc:'utf-8'}],msg);remote=d}
 async function purge(hE,hP){const d=await getD(),by={},msg='Xoa han';
