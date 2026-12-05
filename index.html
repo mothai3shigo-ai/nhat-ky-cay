@@ -343,7 +343,7 @@ function tlWrap(x,t,w,m){t=String(t||'').replace(/\s+/g,' ').trim();const o=[];l
 /* FIX: bitrate thấp hơn, ghi từng đoạn 1 giây (đỡ tốn RAM), có phương án dự phòng khi codec không khởi tạo được */
 let VFMT='mp4';
 function tlRec(c){const ch=[];let r=null;
- const bps=Math.min(6e6,Math.max(3e6,Math.round(c.width*c.height*30*.06)));
+ const bps=Math.min(16e6,Math.max(4e6,Math.round(c.width*c.height*30*.12)));
  const list=VFMT=='webm'?['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm',TLM]:[TLM,'video/webm;codecs=vp8','video/webm'];
  for(const m of list){
   if(!m||!MediaRecorder.isTypeSupported(m))continue;
@@ -352,7 +352,7 @@ function tlRec(c){const ch=[];let r=null;
  const fin=new Promise(z=>r.onstop=z);
  r.onerror=e=>console.error(e);
  r.ondataavailable=v=>v.data.size&&ch.push(v.data);
- r.start(1000);
+ r.start();
  return async()=>{if(r.state!='inactive')r.stop();await fin;return new Blob(ch,{type:(r.mimeType||'video/mp4').split(';')[0]})}}
 async function tlDone(stop,nt){const bl=await stop(),u=URL.createObjectURL(bl),v=$('#vd');v.src=u;v.hidden=false;const a=$('#dl');a.href=u;a.download='timelapse.'+(bl.type.includes('mp4')?'mp4':'webm');a.hidden=false;$('#tm').textContent=TT('Xong.')+(nt||'')}
 async function tlCut(p,ph,spp){
