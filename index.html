@@ -428,9 +428,14 @@ const edTot=()=>E.clips.reduce((a,c)=>a+c.d,0),edStart=i=>E.clips.slice(0,i).red
 /* FIX: giới hạn tối đa 1080 px ngang (trước là 1440 → 1440x2560 làm encoder/RAM trên điện thoại bị crash) */
 function edSize(){const w=E.q=='sd'?720:E.q=='hd'?1080:Math.min(1080,Math.max(720,E.pw));E.W=w&~1;E.H=Math.round(E.W*16/9)&~1;const c=$('#ec');if(c.width!=E.W||c.height!=E.H){c.width=E.W;c.height=E.H}E.bA=E.bB=null}
 function edDef(){const n=E.ph.length;E.clips=[{k:'s',d:Math.min(15,Math.max(4,Math.round(n*.3)))},...E.ph.map(e=>({k:'p',id:e.id,d:.5,info:1}))];E.sel=0;E.t=0}
-/* FIX: dùng ảnh gốc (full) thay vì thumbnail 400px bị phóng to */
+/* FIX: nạp ảnh bằng ImageBitmap đã thu nhỏ đúng cỡ video và close() khi không dùng nữa (canvas cũ giữ RAM → tab "Aw, Snap!") */
+function edFree(){for(const v of E.cache.values())if(v&&v.close)try{v.close()}catch{}E.cache.clear()}
+async function edBmp(e){const bm=await createImageBitmap(await tlBlob(e,true)),k=Math.min(1,E.H/Math.max(bm.width,bm.height));if(k>=1)return bm;
+ const r=await createImageBitmap(bm,{resizeWidth:Math.max(1,Math.round(bm.width*k)),resizeHeight:Math.max(1,Math.round(bm.height*k)),resizeQuality:'medium'});bm.close();return r}
+function edKeep(){const keep=new Set();for(let j=E.now-1;j<=E.now+5;j++){const c=E.clips[j];if(c&&c.k=='p')keep.add(c.id)}
+ for(const k of [...E.cache.keys()]){if(E.cache.size<=10)break;if(keep.has(k))continue;const v=E.cache.get(k);if(v&&v.close)try{v.close()}catch{}E.cache.delete(k)}}
 function edImg(e){if(E.cache.has(e.id))return E.cache.get(e.id);E.cache.set(e.id,null);
- tlSmall(e,E.H,true).then(r=>{if(E.cache.has(e.id)){E.cache.set(e.id,r);while(E.cache.size>8)E.cache.delete(E.cache.keys().next().value);if(!E.play&&!E.busy&&!$('#vx').hidden)edDraw()}});return null}
+ edBmp(e).then(r=>{if(E.cache.has(e.id)){E.cache.set(e.id,r);edKeep();if(!E.play&&!E.busy&&!$('#vx').hidden)edDraw()}else if(r&&r.close)r.close()}).catch(()=>{});return null}
 function edBuf(k){let c=E['b'+k];if(!c||c.width!=E.W||c.height!=E.H){c=E['b'+k]=document.createElement('canvas');c.width=E.W;c.height=E.H}return c}
 function edClip(x,i,lt){const c=E.clips[i],W=E.W,H=E.H,S=W/720;
  if(c.k=='s'){x.save();x.scale(S,S);E.K.draw(x,Math.min(1,lt/c.d)*E.K.max);x.restore();return}
@@ -473,8 +478,8 @@ async function edLoad(){const ms=Math.min(480,Math.round(320*E.W/720));E.small={
 async function edOpen(){const pid=$('#jf').value,p=plants.find(x=>x.id==pid);if(!p)return;
  const t1=$('#d1').value?new Date($('#d1').value+'T00:00').getTime():0,t2=$('#d2').value?new Date($('#d2').value+'T23:59:59').getTime():1e15;
  const src=all().filter(e=>e.plantId==pid&&e.ts>=t1&&e.ts<=t2).sort((a,b)=>a.ts-b.ts),ph=src.filter(e=>!e.ev);if(ph.length<2)return alert(TT('Cần ít nhất 2 ảnh.'));
- Object.assign(E,{p,src,ph,by:Object.fromEntries(ph.map(e=>[e.id,e])),small:{},th:{},cache:new Map(),play:false,busy:false,fill:false,K:null,clips:[],q:'auto',tr:{fx:'fade',d:.3}});
- $('#vx').hidden=false;document.body.style.overflow='hidden';$('#evd').hidden=true;$('#edl').hidden=true;$('#efl').value='fit';$('#eqs').value='auto';$('#etx').value='fade';$('#etd').value=.3;$('#epl').textContent='▶';$('#etl').innerHTML='';$('#ein').innerHTML='';
+ edFree();Object.assign(E,{p,src,ph,by:Object.fromEntries(ph.map(e=>[e.id,e])),small:{},th:{},cache:new Map(),play:false,busy:false,fill:false,K:null,clips:[],q:'sd',tr:{fx:'fade',d:.3}});
+ $('#vx').hidden=false;document.body.style.overflow='hidden';$('#evd').hidden=true;$('#edl').hidden=true;$('#efl').value='fit';$('#eqs').value='sd';$('#etx').value='fade';$('#etd').value=.3;$('#epl').textContent='▶';$('#etl').innerHTML='';$('#ein').innerHTML='';
  let w=720;for(const e of [ph[0],ph[ph.length>>1],ph[ph.length-1]]){try{const b=await createImageBitmap(await tlBlob(e,true));w=Math.max(w,b.width);b.close()}catch{}}
  E.pw=w;edSize();await edLoad();edDef();edStrip();edInsp();edDraw()}
 async function edRender(){if(E.busy||!E.clips.length||!E.K)return;if(!TLM)return alert(TT('Trình duyệt chưa hỗ trợ quay video.'));
@@ -485,7 +490,7 @@ async function edRender(){if(E.busy||!E.clips.length||!E.K)return;if(!TLM)return
  catch(x){$('#etm').textContent=TT('Lỗi: ')+x.message}
  E.busy=false;ids.forEach(q=>$(q).disabled=false);edDraw()}
 $('#ebtn').onclick=edOpen;$('#eok').onclick=edRender;
-$('#ecl').onclick=()=>{E.play=false;$('#vx').hidden=true;document.body.style.overflow='';E.cache.clear();E.small={};E.th={};E.bA=E.bB=null};
+$('#ecl').onclick=()=>{E.play=false;$('#vx').hidden=true;document.body.style.overflow='';edFree();E.small={};E.th={};E.bA=E.bB=null};
 $('#epl').onclick=()=>{if(E.play){E.play=false;$('#epl').textContent='▶'}else edPlay()};
 $('#esk').oninput=()=>{E.play=false;$('#epl').textContent='▶';E.t=+$('#esk').value/1000*edTot();edDraw()};
 $('#etl').onpointerdown=e=>{const d=e.target.closest('.cl');if(d)edSel(+d.dataset.i)};
@@ -493,7 +498,7 @@ $('#eap').onclick=()=>{const v=Math.max(.1,Math.min(120,+$('#esp').value||.5));E
 $('#efl').onchange=()=>{E.fill=$('#efl').value=='fill';edDraw()};
 $('#etx').onchange=()=>{E.tr.fx=$('#etx').value;edDraw()};
 $('#etd').onchange=()=>{E.tr.d=Math.max(.1,Math.min(2,+$('#etd').value||.3));edDraw()};
-$('#eqs').onchange=async()=>{E.q=$('#eqs').value;E.play=false;edSize();E.cache.clear();await edLoad();edDraw()};
+$('#eqs').onchange=async()=>{E.q=$('#eqs').value;E.play=false;edSize();edFree();await edLoad();edDraw()};
 $('#eas').onclick=()=>{E.clips.splice(E.sel+1,0,{k:'s',d:6});edSel(E.sel+1)};
 $('#ers').onclick=()=>{edDef();edStrip();edInsp();edDraw()};
 /* FIX: hiện lỗi thật thay vì crash im lặng */
