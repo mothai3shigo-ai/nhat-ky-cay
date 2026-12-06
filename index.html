@@ -114,7 +114,7 @@ small,.m{color:var(--mu);font-size:13px}
  <div id="ein"></div>
  <div class="c" style="margin:0"><div class="r" style="margin-top:0"><div><label>Giây mỗi ảnh (áp dụng tất cả)</label><input id="esp" type="number" value="0.5" step="0.1" min="0.1"></div><button class="g" id="eap">Áp dụng</button></div>
   <div class="r"><div><label>Khung ảnh</label><select id="efl"><option value="fit">Vừa khung</option><option value="fill">Lấp đầy (cắt)</option></select></div><button class="g" id="eas">Thêm đoạn cuộn</button><button class="g" id="ers">Đặt lại</button></div>
-  <div class="r"><div><label>Chuyển cảnh</label><select id="etx"><option value="none">Không (cắt thẳng)</option><option value="fade" selected>Mờ dần</option><option value="slide">Trượt</option><option value="zoom">Phóng mờ</option></select></div><div><label>Thời lượng chuyển cảnh (giây)</label><input id="etd" type="number" value="0.3" step="0.1" min="0.1" max="2"></div></div>
+  <div class="r"><div><label>Chuyển cảnh</label><select id="etx"></select></div><div><label>Thời lượng chuyển cảnh (giây)</label><input id="etd" type="number" value="0.3" step="0.1" min="0.1" max="2"></div></div>
   <div class="r"><div><label>Chất lượng video</label><select id="eqs"><option value="auto">Theo ảnh gốc (tối đa 1080 px ngang)</option><option value="hd">Cao (1080×1920)</option><option value="sd">Chuẩn (720×1280)</option></select></div><div><label>Định dạng video</label><select id="efm"><option value="mp4">MP4 (mặc định)</option><option value="webm">WebM (nhẹ máy hơn)</option></select></div></div>
   <div id="ecrow" hidden><div class="r"><button id="ecm3">Thêm sơ đồ nhánh</button><button class="g" id="ecm1">Thêm đoạn so sánh</button></div><div class="r"><div><label>Mỗi N ngày (theo Day)</label><input id="ecn" type="number" value="7" min="1" step="1"></div><button class="g" id="ecm2">Tự tạo đoạn so sánh</button></div></div>
   <small>Chuyển cảnh tự rút ngắn nếu đoạn ảnh quá ngắn.</small>
@@ -126,12 +126,13 @@ small,.m{color:var(--mu);font-size:13px}
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 /* Lịch sử phiên bản (tăng số mỗi lần cập nhật):
-   1.8.0 (2026-12-08): thêm đoạn "sơ đồ nhánh" trong trình chỉnh sửa: thân = loài, mỗi cây là một nhánh mọc lên theo tuổi (Day), ảnh mới nhất ở ngọn nhánh, chạy dần theo thời gian (có đường cong, từ Day / đến Day), hiện cả mốc bón phân và phun thuốc.
-   1.7.0 (2026-12-07): trình chỉnh sửa hỗ trợ nhiều cây cùng loài (mỗi cây một màu, bật/tắt từng cây), đoạn so sánh nhiều cây theo Day hoặc theo ngày, tự tạo đoạn so sánh mỗi N ngày, tự động lưu dự án chỉnh sửa.
-   1.6.0 (2026-12-06): sửa crash Android khi xuất video cuộn/độ phân giải cao (nạp ảnh theo cửa sổ, ImageBitmap, giới hạn 24 fps, bitrate thấp hơn, chế độ quay nhanh mặc định 720p); quay cắt cảnh dùng ảnh gốc thay vì ảnh thu nhỏ; thêm đường cong thời gian từng đoạn trong trình chỉnh sửa; hiện số phiên bản.
+   1.9.0: sơ đồ nhánh có zoom đầu/cuối, bám theo ngọn, kéo khung bằng tay (lăn chuột để zoom), bỏ khoảng trống đầu trục; đường cong 4 điểm; 15 hiệu ứng chuyển cảnh chọn riêng từng đoạn + chế độ xen kẽ; pan và bộ lọc màu cho từng ảnh.
+   1.8.0: thêm đoạn "sơ đồ nhánh" trong trình chỉnh sửa: thân = loài, mỗi cây là một nhánh mọc lên theo tuổi (Day), ảnh mới nhất ở ngọn nhánh, chạy dần theo thời gian (có đường cong, từ Day / đến Day), hiện cả mốc bón phân và phun thuốc.
+   1.7.0: trình chỉnh sửa hỗ trợ nhiều cây cùng loài (mỗi cây một màu, bật/tắt từng cây), đoạn so sánh nhiều cây theo Day hoặc theo ngày, tự tạo đoạn so sánh mỗi N ngày, tự động lưu dự án chỉnh sửa.
+   1.6.0: sửa crash Android khi xuất video cuộn/độ phân giải cao (nạp ảnh theo cửa sổ, ImageBitmap, giới hạn 24 fps, bitrate thấp hơn, chế độ quay nhanh mặc định 720p); quay cắt cảnh dùng ảnh gốc thay vì ảnh thu nhỏ; thêm đường cong thời gian từng đoạn trong trình chỉnh sửa; hiện số phiên bản.
    1.5.0: trình chỉnh sửa video có chuyển cảnh, chọn chất lượng, MP4/WebM, phát hiện lần xuất bị đóng đột ngột.
 */
-const VER='1.8.0',VERD='2026-12-08';
+const VER='1.9.0';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
 const LNM={vi:'tiếng Việt',en:'tiếng Anh',th:'tiếng Thái',zh:'tiếng Trung giản thể'},LGS=['vi','en','th','zh'],LOC={vi:'vi-VN',en:'en-GB',th:'th-TH-u-ca-gregory',zh:'zh-CN'};
 let LG='vi';try{const s=localStorage.getItem('nkc_lang');if(LGS.includes(s))LG=s}catch{}
@@ -141,7 +142,7 @@ const SKIPT='script,style,#pl,#jf,#pss,#tg,#qt,#ch,#el,#pg,#rl,#tr,#ao,#dxo,#sz,
 function trDom(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){if(n.parentElement.closest(SKIPT))continue;if(n._v===undefined){const v=n.nodeValue.trim();n._v=I18[v]?v:null}if(n._v)n.nodeValue=n.nodeValue.replace(/\S[\s\S]*\S|\S/,()=>TT(n._v))}
  document.querySelectorAll('[placeholder]').forEach(e=>{if(e.dataset.vp===undefined)e.dataset.vp=I18[e.placeholder]?e.placeholder:'';if(e.dataset.vp)e.placeholder=TT(e.dataset.vp)})}
-function setLang(c){LG=c;try{localStorage.setItem('nkc_lang',c)}catch{}document.documentElement.lang=c;document.title=TT('Nhật ký cây');trDom();$('#ver').textContent=TT('Phiên bản')+' '+VER+' ('+VERD+')';$('#ap').textContent=TT(ed?'Lưu thay đổi':'Thêm');render()}
+function setLang(c){LG=c;try{localStorage.setItem('nkc_lang',c)}catch{}document.documentElement.lang=c;document.title=TT('Nhật ký cây');trDom();$('#ver').textContent=TT('Phiên bản')+' '+VER;$('#ap').textContent=TT(ed?'Lưu thay đổi':'Thêm');render()}
 const loc={},OP=new Set();
 let cfg=Object.assign({o:location.hostname.split('.')[0],r:location.pathname.split('/')[1]||'',b:'main',pr:'',t:'',gk:'',gm:'gemini-3.1-flash-lite'},J('cfg')),
 plants=J('pl')||[],remote={plants:[],entries:[]},pend=[],cur=null,pts=[],img=null,drag=-1,aiRes=null;
@@ -460,13 +461,17 @@ $('#tmo').onchange=()=>{$('#tqs').disabled=$('#tmo').value!='scroll'};$('#tqs').
 
 /* ===== video editor: nhiều cây cùng loài (mỗi cây một nhánh/màu), đoạn cuộn, đoạn ảnh, đoạn so sánh, chuyển cảnh, đường cong thời gian, tự lưu dự án ===== */
 const LIN=[1/3,1/3,2/3,2/3],CVP={lin:null,in:[.42,0,1,1],out:[0,0,.58,1],io:[.42,0,.58,1],io2:[.7,0,.3,1]},PAL=['#2da44e','#e0a800','#e8590c','#1f6feb','#a371f7','#db61a2'];
+const FXN=[['none','Không (cắt thẳng)'],['fade','Mờ dần'],['slide','Trượt trái'],['slider','Trượt phải'],['slideu','Trượt lên'],['slided','Trượt xuống'],['zoom','Phóng mờ'],['zoomout','Thu nhỏ mờ'],['wipe','Quét ngang'],['wipeu','Quét dọc'],['iris','Mở vòng tròn'],['blinds','Rèm'],['flash','Chớp trắng'],['dip','Qua màn đen'],['spin','Xoay vào'],['flip','Lật'],['blur','Nhòe'],['rand','Ngẫu nhiên xen kẽ']],FXR=FXN.map(a=>a[0]).filter(k=>k!='none'&&k!='rand');
+$('#etx').innerHTML=FXN.map(([k,n])=>`<option value="${k}">${TT(n)}</option>`).join('');$('#etx').value='fade';
+function edA(a){a=a||LIN;return[a[0],a[1],a[2],a[3],a[4]==null?0:a[4],a[5]==null?1:a[5]]}
+function edFx(i){let f=E.clips[i].fx||E.tr.fx;if(f=='rand')f=FXR[(i*7+3)%FXR.length];return f}
 const E={p:null,src:[],ph:[],all:[],gp:[],pl:{},on:new Set(),by:{},clips:[],sel:0,t:0,lt:0,now:0,play:false,fill:false,busy:false,th:{},cache:new Map(),T:null,K:null,W:720,H:1280,q:'sd',pw:720,tr:{fx:'fade',d:.3},bA:null,bB:null,fc:0,sv:0};
 const edTot=()=>E.clips.reduce((a,c)=>a+c.d,0),edStart=i=>E.clips.slice(0,i).reduce((a,c)=>a+c.d,0),edFmt=v=>{v=Math.round(v*10)/10;return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')};
 const edCol=id=>PAL[Math.max(0,E.gp.findIndex(q=>q.id==id))%PAL.length];
-function edBez(a,u){if(!a)return u;const[x1,y1,x2,y2]=a,bx=t=>3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t,by=t=>3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t;
+function edBez(a,u){if(!a)return u;const[x1,y1,x2,y2,y0,y3]=edA(a),bx=t=>3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t,by=t=>(1-t)**3*y0+3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t**3*y3;
  let lo=0,hi=1,t=u;for(let i=0;i<18;i++){t=(lo+hi)/2;if(bx(t)<u)lo=t;else hi=t}return by(t)}
 const edCv=(c,u)=>edBez(c.cv,Math.max(0,Math.min(1,u)));
-function edPreset(a){if(!a)return'lin';for(const k in CVP){const q=CVP[k];if(q&&q.every((v,i)=>Math.abs(v-a[i])<.01))return k}return Math.abs(a.reduce((s,v,i)=>s+Math.abs(v-LIN[i]),0))<.01?'lin':'custom'}
+function edPreset(a){if(!a)return'lin';const A=edA(a);if(Math.abs(A[4])>.01||Math.abs(A[5]-1)>.01)return'custom';for(const k in CVP){const q=CVP[k];if(q&&q.every((v,i)=>Math.abs(v-A[i])<.01))return k}return A.slice(0,4).reduce((s,v,i)=>s+Math.abs(v-LIN[i]),0)<.01?'lin':'custom'}
 function edSize(){const w=E.q=='sd'?720:E.q=='hd'?1080:Math.min(1080,Math.max(720,E.pw));E.W=w&~1;E.H=Math.round(E.W*16/9)&~1;const c=$('#ec');if(c.width!=E.W||c.height!=E.H){c.width=E.W;c.height=E.H}E.bA=E.bB=null}
 const edPc=e=>({k:'p',id:e.id,d:.5,info:1,cv:null,z:0});
 function edDef(){const n=E.ph.length;E.on=new Set([E.p.id]);E.clips=[{k:'s',d:Math.min(15,Math.max(4,Math.round(n*.3))),cv:null},...E.ph.map(edPc)];E.sel=0;E.t=0}
@@ -499,25 +504,27 @@ function edBr(){if(E.bc)return E.bc;const pl=E.gp.filter(q=>E.on.has(q.id)).slic
  E.bc=pl.map(q=>{const ph=E.all.filter(e=>e.plantId==q.id),f0=ph.length?ph[0].ts:0,age=ts=>{const d=dayN(q,ts);return Math.max(0,d!=='?'?d:Math.floor((ts-f0)/864e5)+1)};
   return{q,col:edCol(q.id),ph:ph.map(e=>({e,a:age(e.ts)})),ev:(E.evs||[]).filter(e=>e.plantId==q.id).map(e=>({e,a:age(e.ts)}))}});return E.bc}
 function edBMeta(c,u){const br=edBr(),n=br.length;let maxA=0;br.forEach(b=>b.ph.forEach(p=>maxA=Math.max(maxA,p.a)));let minA=1e9;br.forEach(b=>{if(b.ph.length)minA=Math.min(minA,b.ph[0].a)});if(minA>1e8)minA=0;const to=c.to>0?c.to:maxA,from=Math.min(c.from>0?c.from:minA,to),D=from+(to-from)*u,W=720,H=1280,x0=96,colW=(W-x0-24)/Math.max(1,n),cardW=Math.min(230,colW-14),cardH=Math.round(cardW*4/3);
- return{br,n,maxA,to,from,D,W,H,x0,colW,cardW,cardH,maxD:Math.max(1,maxA,to)}}
+ const maxD=Math.max(1,maxA,to),lo0=Math.max(0,Math.min(minA,from)-2),span=Math.max(1,maxD-lo0),z0=Math.max(1,c.zm||1),z=z0+(Math.max(1,c.ze||z0)-z0)*u,win=span/z;
+ let lo=lo0;if(z>1.001){lo=c.fo?D-win*.62:lo0+(span-win)*(c.pan==null?1:c.pan);lo=Math.max(lo0,Math.min(maxD-win,lo))}
+ return{br,n,maxA,to,from,D,W,H,x0,colW,cardW,cardH,maxD,lo,hi:lo+win}}
 function edBLatest(b,D){let r=null,nx=null;for(const p of b.ph){if(p.a<=D)r=p;else{nx=p;break}}return{r,nx}}
 function edBPre(c,u,S){const M=edBMeta(c,u),m=Math.ceil(M.cardH*S);M.br.forEach(b=>{const l=edBLatest(b,M.D);if(l.r)edImgC(l.r.e,m);if(l.nx)edImgC(l.nx.e,m)})}
-function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,maxD}=M;if(!n)return;
- const cx=i=>x0+colW*(i+.5),yBot=H-190,yTop=150+cardH+26,ya=a=>yBot-(Math.max(0,a)/maxD)*(yBot-yTop),tx=(x0+W-24)/2,m=Math.ceil(cardH*S);
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1611');g.addColorStop(1,'#1c3527');x.fillStyle=g;x.fillRect(0,0,W,H);x.textBaseline='top';x.lineCap='round';x.lineJoin='round';
- const st=[1,2,5,10,20,50,100].find(s=>maxD/s<=7)||200;x.font='600 20px sans-serif';
- for(let a=st;a<=maxD;a+=st){const y=ya(a);x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;x.beginPath();x.moveTo(x0-22,y);x.lineTo(W-14,y);x.stroke();x.fillStyle='rgba(255,255,255,.42)';x.fillText('Day '+a,12,y-12)}
+function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,lo,hi}=M;if(!n)return;
+ const cx=i=>x0+colW*(i+.5),yBot=H-190,yTop=150+cardH+26,ya=a=>yBot-((a-lo)/(hi-lo))*(yBot-yTop),tx=(x0+W-24)/2,m=Math.ceil(cardH*S);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1611');g.addColorStop(1,'#1c3527');x.fillStyle=g;x.fillRect(0,0,W,H);x.textBaseline='top';x.lineCap='round';x.lineJoin='round';x.save();x.beginPath();x.rect(0,100,W,H-100);x.clip();
+ const st=[1,2,5,10,20,50,100].find(s=>(hi-lo)/s<=7)||200;x.font='600 20px sans-serif';
+ for(let a=Math.max(st,Math.ceil(lo/st)*st);a<=hi;a+=st){const y=ya(a);x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;x.beginPath();x.moveTo(x0-22,y);x.lineTo(W-14,y);x.stroke();x.fillStyle='rgba(255,255,255,.42)';x.fillText('Day '+a,12,y-12)}
  x.strokeStyle='#8c6a43';x.lineWidth=24;x.beginPath();x.moveTo(tx,H-100);x.lineTo(tx,yBot+38);x.stroke();
  x.fillStyle='#e8d9b8';x.font='700 26px sans-serif';const sp=E.p.s||TT('Chưa rõ loài');x.fillText(sp,tx-x.measureText(sp).width/2,H-78);
  const cards=[];
  br.forEach((b,i)=>{const X=cx(i),last=b.ph.length?b.ph[b.ph.length-1].a:0,tip=Math.min(D,last),yt=ya(tip);
-  x.lineWidth=7;x.strokeStyle=b.col;x.globalAlpha=.22;x.beginPath();x.moveTo(tx,yBot+38);x.bezierCurveTo(tx,yBot+4,X,yBot+44,X,yBot);x.lineTo(X,ya(last));x.stroke();
-  x.globalAlpha=1;x.lineWidth=11;x.beginPath();x.moveTo(tx,yBot+38);x.bezierCurveTo(tx,yBot+4,X,yBot+44,X,yBot);x.lineTo(X,yt);x.stroke();
+  x.lineWidth=7;x.strokeStyle=b.col;x.globalAlpha=.22;x.beginPath();x.moveTo(tx,yBot+38);x.bezierCurveTo(tx,yBot+4,X,yBot+44,X,yBot);x.lineTo(X,Math.min(yBot,ya(last)));x.stroke();
+  x.globalAlpha=1;x.lineWidth=11;x.beginPath();x.moveTo(tx,yBot+38);x.bezierCurveTo(tx,yBot+4,X,yBot+44,X,yBot);x.lineTo(X,Math.min(yBot,yt));x.stroke();
   b.ev.forEach(v=>{if(v.a>D)return;const y=ya(v.a),sz=9;x.fillStyle=v.e.ev=='Phun thuốc'?'#e8590c':'#e0a800';x.beginPath();x.moveTo(X+20,y-sz);x.lineTo(X+20+sz,y);x.lineTo(X+20,y+sz);x.lineTo(X+20-sz,y);x.closePath();x.fill()});
   const l=edBLatest(b,D);
   b.ph.forEach(p=>{const y=ya(p.a);if(p.a<=D){x.fillStyle=b.col;x.beginPath();x.arc(X,y,8,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke()}else{x.strokeStyle=b.col;x.globalAlpha=.45;x.lineWidth=2.5;x.beginPath();x.arc(X,y,7,0,7);x.stroke();x.globalAlpha=1}});
   if(l.r){x.globalAlpha=.35;x.fillStyle=b.col;x.beginPath();x.arc(X,ya(l.r.a),16,0,7);x.fill();x.globalAlpha=1}
-  if(l.r)cards.push({b,i,X,yt,p:l.r})});
+  if(l.r&&yt>125&&yt<yBot+30)cards.push({b,i,X,yt,p:l.r})});
  x.setLineDash([9,8]);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(x0-22,ya(D));x.lineTo(W-14,ya(D));x.stroke();x.setLineDash([]);
  E.keepX=new Set();
  cards.forEach(({b,X,yt,p})=>{const top=Math.max(150,yt-cardH-26),left=X-cardW/2,im=edImgC(p.e,m)||(E.T&&E.T.peek(p.e));E.keepX.add(p.e.id+'@c');
@@ -527,7 +534,7 @@ function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,
   const fs=Math.max(11,Math.min(20,Math.round(cardW/10))),lb=b.q.n,l2='Day '+p.a+(p.e.h!=null?' · '+p.e.h+' cm':'');x.fillStyle='rgba(0,0,0,.62)';x.fillRect(left,top+cardH-fs*2.7,cardW,fs*2.7);
   x.fillStyle='#fff';x.font=`700 ${fs}px sans-serif`;x.fillText(tlWrap(x,lb,cardW-12,1)[0]||'',left+8,top+cardH-fs*2.5);x.fillStyle='#bfe9cf';x.font=`600 ${fs}px sans-serif`;x.fillText(tlWrap(x,l2,cardW-12,1)[0]||'',left+8,top+cardH-fs*1.3);x.restore();
   x.strokeStyle=b.col;x.lineWidth=4;rr(x,left,top,cardW,cardH,14);x.stroke()});
- x.fillStyle='#fff';x.font='700 34px sans-serif';x.fillText(tlWrap(x,sp,W-230,1)[0]||'',24,22);
+ x.restore();x.fillStyle='#fff';x.font='700 34px sans-serif';x.fillText(tlWrap(x,sp,W-230,1)[0]||'',24,22);
  const dl='Day '+Math.round(D);x.fillStyle='#7ee2a8';x.font='800 38px sans-serif';x.fillText(dl,W-24-x.measureText(dl).width,20);
  x.fillStyle='rgba(255,255,255,.14)';x.fillRect(24,86,W-48,5);x.fillStyle='#7ee2a8';x.fillRect(24,86,(W-48)*u,5)}
 function edClip(x,i,lt){const c=E.clips[i],W=E.W,H=E.H,S=W/720,u=edCv(c,lt/c.d);
@@ -544,22 +551,46 @@ function edClip(x,i,lt){const c=E.clips[i],W=E.W,H=E.H,S=W/720,u=edCv(c,lt/c.d);
   else{const w=x.measureText(lab).width+fs;x.fillStyle='rgba(0,0,0,.62)';x.fillRect(f/2,f/2,w,fs*1.5);x.fillStyle='#fff';x.fillText(lab,f/2+fs/2,f/2+fs*.25)}
   return}
  const e=E.by[c.id],q=E.pl[e.plantId]||E.p,im=edImg(e)||(E.T&&E.T.peek(e));x.fillStyle='#000';x.fillRect(0,0,W,H);
- if(im){let k=(E.fill?Math.max:Math.min)(W/im.width,H/im.height);k*=1+(c.z||0)/100*u;const w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+ if(im){let k=(E.fill?Math.max:Math.min)(W/im.width,H/im.height);k*=(1+(c.z||0)/100*u)*(c.pn?1.14:1);const w=im.width*k,h=im.height*k,m=(u-.5)*.1,dx=c.pn=='l'?-m*W:c.pn=='r'?m*W:0,dy=c.pn=='u'?-m*H:c.pn=='d'?m*H:0,F={sepia:'sepia(1)',bw:'grayscale(1)',warm:'sepia(.35) saturate(1.4)',vivid:'saturate(1.6) contrast(1.1)'}[c.fl];
+ if(F&&'filter'in x)x.filter=F;x.drawImage(im,(W-w)/2+dx,(H-h)/2+dy,w,h);x.filter='none';
+ if(c.fl=='vig'){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.65)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
  if(c.info){const d=dayN(q,e.ts),f=45*S,g=25*S,tx=(E.on.size>1?q.n+' · ':'')+'Day '+(d==='?'?E.all.indexOf(e)+1:d);x.textBaseline='top';x.font=`700 ${f}px sans-serif`;
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(f/2,f/2,x.measureText(tx).width+f,f*1.5);x.fillStyle=E.on.size>1?edCol(q.id):'#fff';x.fillText(tx,f,f*.75);
   x.font=`600 ${g}px sans-serif`;const ln=tlWrap(x,[tlDs(e.ts),e.h?e.h+' cm':'',e.note].filter(Boolean).join(' · '),W-g*2,1)[0]||'';
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-g*2.2,W,g*2.2);x.fillStyle='#fff';x.fillText(ln,g,H-g*1.6)}}
-function edMix(x,A,B,p,fx){const W=E.W,H=E.H;x.fillStyle='#000';x.fillRect(0,0,W,H);
+function edMix(x,A,B,p,fx){const W=E.W,H=E.H,dr=(im,a,b)=>x.drawImage(im,a,b),cl=f=>{x.save();x.beginPath();f();x.clip();x.drawImage(B,0,0);x.restore()};x.fillStyle='#000';x.fillRect(0,0,W,H);
+ if(fx=='slide'){dr(A,-p*W,0);dr(B,(1-p)*W,0)}
+ else if(fx=='slider'){dr(A,p*W,0);dr(B,(p-1)*W,0)}
+ else if(fx=='slideu'){dr(A,0,-p*H);dr(B,0,(1-p)*H)}
+ else if(fx=='slided'){dr(A,0,p*H);dr(B,0,(p-1)*H)}
+ else if(fx=='zoom'){dr(A,0,0);x.globalAlpha=p;const k=1.12-.12*p;x.drawImage(B,W*(1-k)/2,H*(1-k)/2,W*k,H*k);x.globalAlpha=1}
+ else if(fx=='zoomout'){dr(B,0,0);x.globalAlpha=1-p;const k=1+.35*p;x.drawImage(A,W*(1-k)/2,H*(1-k)/2,W*k,H*k);x.globalAlpha=1}
+ else if(fx=='wipe'){dr(A,0,0);cl(()=>x.rect(0,0,W*p,H))}
+ else if(fx=='wipeu'){dr(A,0,0);cl(()=>x.rect(0,H*(1-p),W,H*p))}
+ else if(fx=='iris'){dr(A,0,0);cl(()=>x.arc(W/2,H/2,p*Math.hypot(W,H)/2,0,7))}
+ else if(fx=='blinds'){dr(A,0,0);cl(()=>{for(let i=0;i<8;i++)x.rect(i*W/8,0,p*W/8,H)})}
+ else if(fx=='flash'||fx=='dip'){const q=p<.5;dr(q?A:B,0,0);x.globalAlpha=q?p*2:2-p*2;x.fillStyle=fx=='flash'?'#fff':'#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+ else if(fx=='spin'){dr(A,0,0);x.save();x.globalAlpha=p;x.translate(W/2,H/2);x.rotate((1-p)*.5);x.scale(.4+.6*p,.4+.6*p);x.drawImage(B,-W/2,-H/2);x.restore()}
+ else if(fx=='flip'){const q=p<.5;x.save();x.translate(W/2,0);x.scale(Math.max(.01,q?1-p*2:p*2-1),1);x.drawImage(q?A:B,-W/2,0);x.restore()}
+ else if(fx=='blur'&&'filter'in x){x.filter=`blur(${Math.round(Math.sin(p*Math.PI)*18)}px)`;dr(p<.5?A:B,0,0);x.filter='none'}
+ else{dr(A,0,0);x.globalAlpha=p;dr(B,0,0);x.globalAlpha=1}}
+function edMixOld(x,A,B,p,fx){const W=E.W,H=E.H;x.fillStyle='#000';x.fillRect(0,0,W,H);
  if(fx=='slide'){x.drawImage(A,-p*W,0);x.drawImage(B,(1-p)*W,0)}
  else if(fx=='zoom'){x.drawImage(A,0,0);x.globalAlpha=p;const k=1.12-.12*p;x.drawImage(B,W*(1-k)/2,H*(1-k)/2,W*k,H*k);x.globalAlpha=1}
  else{x.drawImage(A,0,0);x.globalAlpha=p;x.drawImage(B,0,0);x.globalAlpha=1}}
 function edFrame(x,t){const C=E.clips;if(!C.length){x.fillStyle='#000';x.fillRect(0,0,E.W,E.H);return -1}
  let a=0,i=0;for(;i<C.length-1&&t>=a+C[i].d;i++)a+=C[i].d;
- const lt=t-a,c=C[i],nx=C[i+1],fx=E.tr.fx,td=nx&&fx!='none'?Math.min(E.tr.d,c.d/2,nx.d/2):0;E.lt=lt;
+ const lt=t-a,c=C[i],nx=C[i+1],fx=nx?edFx(i+1):'none',td=nx&&fx!='none'?Math.min(E.tr.d,c.d/2,nx.d/2):0;E.lt=lt;
  if(td>0&&lt>c.d-td){let p=(lt-(c.d-td))/td;p=p*p*(3-2*p);const A=edBuf('A'),B=edBuf('B');edClip(A.getContext('2d'),i,lt);edClip(B.getContext('2d'),i+1,0);edMix(x,A,B,p,fx)}
  else edClip(x,i,lt);
  return i}
-function edCvDraw(){const cv=$('#ecv'),c=E.clips[E.sel];if(!cv||!c)return;const g=cv.getContext('2d'),w=cv.width,h=cv.height,L=20,R=w-20,Tp=14,B=h-20,a=c.cv||LIN,cs=getComputedStyle(document.body),ac=cs.getPropertyValue('--ac').trim()||'#2da44e',mu=cs.getPropertyValue('--mu').trim()||'#888',bd=cs.getPropertyValue('--bd').trim()||'#ccc',px=x=>L+x*(R-L),py=y=>B-y*(B-Tp);
+function edCvDraw(){const cv=$('#ecv'),c=E.clips[E.sel];if(!cv||!c)return;const g=cv.getContext('2d'),w=cv.width,h=cv.height,L=20,R=w-20,Tp=14,B=h-20,A=edA(c.cv),cs=getComputedStyle(document.body),ac=cs.getPropertyValue('--ac').trim()||'#2da44e',mu=cs.getPropertyValue('--mu').trim()||'#888',bd=cs.getPropertyValue('--bd').trim()||'#ccc',px=x=>L+x*(R-L),py=y=>B-y*(B-Tp),P=[[0,A[4]],[A[0],A[1]],[A[2],A[3]],[1,A[5]]];
+ g.clearRect(0,0,w,h);g.lineWidth=1;g.strokeStyle=bd;g.strokeRect(L,Tp,R-L,B-Tp);g.setLineDash([3,3]);g.beginPath();g.moveTo(px(0),py(0));g.lineTo(px(1),py(1));g.stroke();g.setLineDash([]);
+ g.strokeStyle=mu;g.beginPath();g.moveTo(px(0),py(A[4]));g.lineTo(px(A[0]),py(A[1]));g.moveTo(px(1),py(A[5]));g.lineTo(px(A[2]),py(A[3]));g.stroke();
+ g.strokeStyle=ac;g.lineWidth=2.5;g.beginPath();for(let i=0;i<=40;i++){const u=i/40,y=edBez(c.cv,u);i?g.lineTo(px(u),py(y)):g.moveTo(px(u),py(y))}g.stroke();
+ P.forEach(([x,y],i)=>{g.fillStyle=i%3?ac:'#e8590c';g.beginPath();g.arc(px(x),py(y),8,0,7);g.fill()});
+ if(E.now==E.sel&&c.d){const u=Math.min(1,E.lt/c.d);g.fillStyle='#e8590c';g.beginPath();g.arc(px(u),py(edBez(c.cv,u)),4,0,7);g.fill()}}
+function edCvDrawOld(){const cv=$('#ecv'),c=E.clips[E.sel];if(!cv||!c)return;const g=cv.getContext('2d'),w=cv.width,h=cv.height,L=20,R=w-20,Tp=14,B=h-20,a=c.cv||LIN,cs=getComputedStyle(document.body),ac=cs.getPropertyValue('--ac').trim()||'#2da44e',mu=cs.getPropertyValue('--mu').trim()||'#888',bd=cs.getPropertyValue('--bd').trim()||'#ccc',px=x=>L+x*(R-L),py=y=>B-y*(B-Tp);
  g.clearRect(0,0,w,h);g.lineWidth=1;g.strokeStyle=bd;g.strokeRect(L,Tp,R-L,B-Tp);g.setLineDash([3,3]);g.beginPath();g.moveTo(px(0),py(0));g.lineTo(px(1),py(1));g.stroke();g.setLineDash([]);
  g.strokeStyle=mu;g.beginPath();g.moveTo(px(0),py(0));g.lineTo(px(a[0]),py(a[1]));g.moveTo(px(1),py(1));g.lineTo(px(a[2]),py(a[3]));g.stroke();
  g.strokeStyle=ac;g.lineWidth=2.5;g.beginPath();for(let i=0;i<=40;i++){const u=i/40,y=edBez(c.cv,u);i?g.lineTo(px(u),py(y)):g.moveTo(px(u),py(y))}g.stroke();
@@ -580,32 +611,32 @@ async function edTog(id){if(E.busy)return;E.bc=null;E.bc=null;
  edGp();edSel(Math.min(E.sel,E.clips.length-1))}
 const edDayOf=()=>{const c=E.clips[E.sel],e=c&&c.k=='p'?E.by[c.id]:null,d=e?dayN(E.pl[e.plantId],e.ts):'?';return d==='?'?7:d};
 const edDate=ts=>new Date(ts-new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,10);
-function edAddBr(){E.clips.splice(E.sel+1,0,{k:'b',d:8,cv:[...CVP.io],from:0,to:0});edSel(E.sel+1)}
+function edAddBr(){E.clips.splice(E.sel+1,0,{k:'b',d:8,cv:[...CVP.io],from:0,to:0,fo:1});edSel(E.sel+1)}
 function edAddCmp(){E.clips.splice(E.sel+1,0,{k:'c',d:1.2,mode:'day',ref:edDayOf()});edSel(E.sel+1)}
 function edAutoCmp(){const pl=E.gp.filter(q=>E.on.has(q.id));if(pl.some(q=>!q.d))return alert(TT('Cần ngày trồng của mọi cây để so sánh theo Day. Hãy nhập ngày trồng ở tab Cây, hoặc dùng so sánh theo ngày lịch.'));
  const N=Math.max(1,Math.round(+$('#ecn').value||7));let mx=0;pl.forEach(q=>E.all.forEach(e=>{if(e.plantId==q.id){const d=dayN(q,e.ts);if(d!=='?')mx=Math.max(mx,d)}}));if(!mx)return;
  const refs=[];for(let r=N;r<=mx&&refs.length<40;r+=N)refs.push(r);if(!refs.length||refs[refs.length-1]<mx)refs.push(mx);
  const first=E.clips.length;refs.forEach(r=>E.clips.push({k:'c',d:1.2,mode:'day',ref:r}));edSel(first)}
 function edInsp(){const c=E.clips[E.sel];if(!c){$('#ein').innerHTML='';return}
- const top=`<div class="r"><div><label>${TT('Thời lượng (giây)')}</label><input id="edd" type="number" step="0.1" min="0.1" value="${c.d}"></div><button class="g" id="emv1">←</button><button class="g" id="emv2">→</button><button class="g" id="edel">${TT('Xóa đoạn')}</button></div>`;
+ const top=`<div class="r"><div><label>${TT('Thời lượng (giây)')}</label><input id="edd" type="number" step="0.1" min="0.1" value="${c.d}"></div><button class="g" id="emv1">←</button><button class="g" id="emv2">→</button><button class="g" id="edel">${TT('Xóa đoạn')}</button></div><label>Hiệu ứng khi vào đoạn này</label><select id="efx"><option value="">Theo cài đặt chung</option>${FXN.map(([k,n])=>`<option value="${k}"${c.fx==k?' selected':''}>${TT(n)}</option>`).join('')}</select>`;
  if(c.k=='c'){const names=edCmp(c).map(o=>o.q.n).join(', ');
   $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${TT('Đoạn so sánh')}</b>${top}<div class="r"><div><label>${TT('Mốc so sánh')}</label><select id="ecmd"><option value="day"${c.mode=='day'?' selected':''}>${TT('Theo Day (tuổi cây)')}</option><option value="date"${c.mode=='date'?' selected':''}>${TT('Theo ngày lịch')}</option></select></div><div><label>${c.mode=='day'?'Day':TT('Ngày')}</label><input id="ecrf" type="${c.mode=='day'?'number':'date'}" ${c.mode=='day'?`min="1" step="1" value="${c.ref}"`:`value="${edDate(c.ref)}"`}></div></div><small>${TT('Gồm: {0}',esc(names))}</small></div>`;
   $('#ecmd').onchange=()=>{const m=$('#ecmd').value;if(m=='day')c.ref=edDayOf();else{let ts=0;E.all.forEach(e=>{if(E.on.has(e.plantId))ts=Math.max(ts,e.ts)});const d=new Date(ts);d.setHours(23,59,59,999);c.ref=d.getTime()}c.mode=m;edInsp();edStrip();edDraw()};
   $('#ecrf').onchange=()=>{if(c.mode=='day')c.ref=Math.max(1,Math.round(+$('#ecrf').value||1));else if($('#ecrf').value)c.ref=new Date($('#ecrf').value+'T23:59:59').getTime();edStrip();edDraw()}}
  else{const pr=edPreset(c.cv);
-  $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${c.k=='s'?TT('Đoạn cuộn nhật ký'):c.k=='b'?TT('Sơ đồ nhánh'):TT('Ảnh ngày {0}',tlDs(E.by[c.id].ts))+(E.gp.length>1?' · '+esc((E.pl[E.by[c.id].plantId]||{}).n):'')}</b>${top}${c.k=='b'?`<div class="r"><div><label>${TT('Từ Day (0 = tự động)')}</label><input id="ebf" type="number" min="0" step="1" value="${c.from||0}"></div><div><label>${TT('Đến Day (0 = tự động)')}</label><input id="ebt" type="number" min="0" step="1" value="${c.to||0}"></div></div><small>${TT('Sơ đồ nhánh vẽ các cây cùng loài như những nhánh mọc lên theo tuổi (Day). Ảnh mới nhất của mỗi cây nằm ở ngọn nhánh.')}</small>`:''}${c.k=='p'?`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="einf" style="width:auto"${c.info?' checked':''}>${TT('Hiện thanh thông tin')}</label><label>${TT('Phóng to nhẹ (%)')}</label><input id="ezm" type="number" min="0" max="40" step="1" value="${c.z||0}">`:''}
+  $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${c.k=='s'?TT('Đoạn cuộn nhật ký'):c.k=='b'?TT('Sơ đồ nhánh'):TT('Ảnh ngày {0}',tlDs(E.by[c.id].ts))+(E.gp.length>1?' · '+esc((E.pl[E.by[c.id].plantId]||{}).n):'')}</b>${top}${c.k=='b'?`<div class="r"><div><label>${TT('Từ Day (0 = tự động)')}</label><input id="ebf" type="number" min="0" step="1" value="${c.from||0}"></div><div><label>${TT('Đến Day (0 = tự động)')}</label><input id="ebt" type="number" min="0" step="1" value="${c.to||0}"></div></div><div class="r"><div><label>Zoom đầu (×)</label><input id="ebz" type="number" min="1" max="8" step="0.1" value="${c.zm||1}"></div><div><label>Zoom cuối (×)</label><input id="ebe" type="number" min="1" max="8" step="0.1" value="${c.ze||c.zm||1}"></div></div><label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="ebfo" style="width:auto"${c.fo?' checked':''}>Khung bám theo ngọn đang mọc</label><label>Vị trí khung khi không bám (0 = gốc, 100 = ngọn)</label><input id="ebp" type="range" min="0" max="100" value="${Math.round((c.pan==null?1:c.pan)*100)}" style="padding:0"><small>${TT('Sơ đồ nhánh vẽ các cây cùng loài như những nhánh mọc lên theo tuổi (Day). Ảnh mới nhất của mỗi cây nằm ở ngọn nhánh.')}</small>`:''}${c.k=='p'?`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="einf" style="width:auto"${c.info?' checked':''}>${TT('Hiện thanh thông tin')}</label><label>${TT('Phóng to nhẹ (%)')}</label><input id="ezm" type="number" min="0" max="40" step="1" value="${c.z||0}"><label>Chuyển động ảnh</label><select id="epn"><option value="">Không</option><option value="l">Lia sang trái</option><option value="r">Lia sang phải</option><option value="u">Lia lên</option><option value="d">Lia xuống</option></select><label>Bộ lọc màu</label><select id="efi"><option value="">Không</option><option value="sepia">Sepia</option><option value="bw">Đen trắng</option><option value="warm">Ấm</option><option value="vivid">Rực màu</option><option value="vig">Tối viền</option></select>`:''}
  <label>${TT('Đường cong thời gian')}</label><select id="ecp"><option value="lin"${pr=='lin'?' selected':''}>${TT('Tuyến tính')}</option><option value="in"${pr=='in'?' selected':''}>${TT('Vào chậm (bắt đầu chậm)')}</option><option value="out"${pr=='out'?' selected':''}>${TT('Ra chậm (kết thúc chậm)')}</option><option value="io"${pr=='io'?' selected':''}>${TT('Chậm hai đầu')}</option><option value="io2"${pr=='io2'?' selected':''}>${TT('Chậm hai đầu mạnh')}</option><option value="custom"${pr=='custom'?' selected':''}>${TT('Tùy chỉnh (kéo hai điểm)')}</option></select>
  <canvas id="ecv" width="260" height="170" style="width:100%;max-width:300px;touch-action:none;margin-top:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);display:block"></canvas>
  <small>${TT('Kéo hai điểm tròn để uốn đường cong. Đoạn cuộn: điều khiển tốc độ cuộn. Đoạn ảnh: điều khiển tốc độ phóng to.')}</small></div>`;
-  if(c.k=='b'){$('#ebf').onchange=()=>{c.from=Math.max(0,Math.round(+$('#ebf').value||0));edDraw();edSv()};$('#ebt').onchange=()=>{c.to=Math.max(0,Math.round(+$('#ebt').value||0));edDraw();edSv()}}
-  if(c.k=='p'){$('#einf').onchange=()=>{c.info=$('#einf').checked?1:0;edDraw();edSv()};$('#ezm').onchange=()=>{c.z=Math.max(0,Math.min(40,+$('#ezm').value||0));edDraw();edSv()}}
-  $('#ecp').onchange=()=>{const v=$('#ecp').value;if(v!='custom')c.cv=CVP[v]?[...CVP[v]]:null;edDraw();edSv()};
+  if(c.k=='b'){const zc=v=>Math.max(1,Math.min(8,+v||1));$('#ebz').onchange=()=>{c.zm=zc($('#ebz').value);edDraw();edSv()};$('#ebe').onchange=()=>{c.ze=zc($('#ebe').value);edDraw();edSv()};$('#ebfo').onchange=()=>{c.fo=$('#ebfo').checked?1:0;edDraw();edSv()};$('#ebp').oninput=()=>{c.pan=+$('#ebp').value/100;edDraw();edSv()};$('#ebf').onchange=()=>{c.from=Math.max(0,Math.round(+$('#ebf').value||0));edDraw();edSv()};$('#ebt').onchange=()=>{c.to=Math.max(0,Math.round(+$('#ebt').value||0));edDraw();edSv()}}
+  if(c.k=='p'){$('#epn').value=c.pn||'';$('#efi').value=c.fl||'';$('#epn').onchange=()=>{c.pn=$('#epn').value||undefined;edDraw();edSv()};$('#efi').onchange=()=>{c.fl=$('#efi').value||undefined;edDraw();edSv()};$('#einf').onchange=()=>{c.info=$('#einf').checked?1:0;edDraw();edSv()};$('#ezm').onchange=()=>{c.z=Math.max(0,Math.min(40,+$('#ezm').value||0));edDraw();edSv()}}
+  $('#ecp').onchange=()=>{const v=$('#ecp').value;if(v!='custom')c.cv=CVP[v]?[...CVP[v],0,1]:null;edDraw();edSv()};
   const cv=$('#ecv');let dr=-1;const hp=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;return{x,y,u:Math.max(0,Math.min(1,(x-20)/(cv.width-40))),v:Math.max(0,Math.min(1,(cv.height-20-y)/(cv.height-34)))}};
-  cv.onpointerdown=e=>{const a=c.cv||LIN,p=hp(e),d=[0,1].map(i=>Math.hypot(20+a[i*2]*(cv.width-40)-p.x,cv.height-20-a[i*2+1]*(cv.height-34)-p.y)),i=d[0]<=d[1]?0:1;if(d[i]<34){dr=i;cv.setPointerCapture(e.pointerId)}};
-  cv.onpointermove=e=>{if(dr<0)return;const p=hp(e),a=[...(c.cv||LIN)];a[dr*2]=p.u;a[dr*2+1]=p.v;c.cv=a;$('#ecp').value=edPreset(a);edDraw()};
+  cv.onpointerdown=e=>{const A=edA(c.cv),p=hp(e),P=[[0,A[4]],[A[0],A[1]],[A[2],A[3]],[1,A[5]]],d=P.map(q=>Math.hypot(20+q[0]*(cv.width-40)-p.x,cv.height-20-q[1]*(cv.height-34)-p.y)),i=d.indexOf(Math.min(...d));if(d[i]<34){dr=i;cv.setPointerCapture(e.pointerId)}};
+  cv.onpointermove=e=>{if(dr<0)return;const p=hp(e),a=edA(c.cv);if(dr==0)a[4]=p.v;else if(dr==3)a[5]=p.v;else{a[(dr-1)*2]=p.u;a[(dr-1)*2+1]=p.v}c.cv=a;$('#ecp').value=edPreset(a);edDraw()};
   cv.onpointerup=cv.onpointercancel=()=>{if(dr>=0)edSv();dr=-1};edCvDraw()}
  $('#edd').onchange=()=>{c.d=Math.max(.1,Math.min(120,+$('#edd').value||.5));const el=$('#etl .cl[data-i="'+E.sel+'"]');if(el){el.style.width=Math.max(54,Math.round(c.d*60))+'px';el.querySelector('span').textContent=edLab(c)+c.d+'s'}edDraw();edSv()};
- $('#emv1').onclick=()=>edMove(-1);$('#emv2').onclick=()=>edMove(1);
+ $('#efx').onchange=()=>{c.fx=$('#efx').value||undefined;edDraw();edSv()};$('#emv1').onclick=()=>edMove(-1);$('#emv2').onclick=()=>edMove(1);
  $('#edel').onclick=()=>{E.clips.splice(E.sel,1);edSel(Math.min(E.sel,E.clips.length-1))}}
 function edFollow(q){const el=$('#etl '+q),t=$('#etl');if(!el)return;const A=el.getBoundingClientRect(),B=t.getBoundingClientRect();t.scrollLeft+=A.left-B.left-(B.width-A.width)/2}
 function edSel(i){E.play=false;$('#epl').textContent='▶';E.sel=Math.max(0,Math.min(E.clips.length-1,i));edStrip();edFollow('.cl.on');edInsp();E.t=E.clips.length?edStart(E.sel)+.001:0;edDraw()}
@@ -637,6 +668,7 @@ async function edRender(){if(E.busy||!E.clips.length||!E.K)return;if(!TLM)return
  E.bA=E.bB=null;E.busy=false;ids.forEach(q=>$(q).disabled=false);edDraw()}
 $('#ebtn').onclick=edOpen;$('#eok').onclick=edRender;
 $('#ecl').onclick=()=>{E.play=false;clearTimeout(E.sv);if(E.clips.length&&E.p)edSave();$('#vx').hidden=true;document.body.style.overflow='';edFree();E.th={};E.bA=E.bB=null};
+$('#ec').onwheel=e=>{const c=E.clips[E.sel];if(!c||c.k!='b'||E.now!=E.sel)return;e.preventDefault();c.zm=c.ze=Math.max(1,Math.min(8,(c.zm||1)*(e.deltaY<0?1.1:.91)));edInsp();edDraw();edSv()};
 $('#epl').onclick=()=>{if(E.play){E.play=false;$('#epl').textContent='▶'}else edPlay()};
 $('#esk').oninput=()=>{E.play=false;$('#epl').textContent='▶';E.t=+$('#esk').value/1000*edTot();edDraw()};
 $('#etl').onpointerdown=e=>{const d=e.target.closest('.cl');if(d)edSel(+d.dataset.i)};
@@ -652,7 +684,7 @@ $('#ers').onclick=()=>{try{localStorage.removeItem(edKey())}catch{}edDef();edGp(
 addEventListener('error',e=>{const m=$('#etm');if(m&&!$('#vx').hidden)m.textContent='Lỗi: '+e.message});
 addEventListener('unhandledrejection',e=>{const m=$('#etm');if(m&&!$('#vx').hidden)m.textContent='Lỗi: '+((e.reason&&e.reason.message)||e.reason)});
 try{const f=localStorage.getItem('nkc_exp');if(f){localStorage.removeItem('nkc_exp');setTimeout(()=>alert('Lần xuất video trước ('+f+') bị đóng đột ngột. Hãy thử chất lượng 720 hoặc định dạng WebM.'),600)}}catch{}
-$('#ver').textContent=TT('Phiên bản')+' '+VER+' ('+VERD+')';console.info('Nhat ky cay v'+VER);
+$('#ver').textContent=TT('Phiên bản')+' '+VER;console.info('Nhat ky cay v'+VER);
 $('#lg').value=LG;$('#lg').onchange=()=>setLang($('#lg').value);if(LG!='vi')setLang(LG);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script><script data-goatcounter="https://mothai3shigo.goatcounter.com/count"
