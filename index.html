@@ -123,6 +123,7 @@ small,.m{color:var(--mu);font-size:13px}
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 /* Lịch sử phiên bản (tăng số mỗi lần cập nhật):
+   1.11.5: camera nhánh tính trước một lần (nhẹ hơn nhiều, hết khựng do tính toán), nạp trước các ảnh sắp hiện (hết thẻ đen), thẻ ảnh mới hiện bằng zoom-in + mờ dần, quay video 30 fps đều.
    1.11.4: sơ đồ nhánh giãn thời gian ở các đoạn nhiều ảnh gần nhau (nhiều cây) và nén các đoạn trống, camera nhờ vậy mượt hơn; thêm thanh Giãn thời gian.
    1.11.3: camera sơ đồ nhánh mượt hơn (làm mượt kiểu Gauss trên cửa sổ rộng, zoom nội suy theo log), thêm thanh Độ mượt camera.
    1.11.2: camera sơ đồ nhánh tự canh zoom và vị trí để luôn chứa đủ ảnh mọi cây đang hiện (zoom đầu/cuối thành mức zoom tối đa), chuyển động được làm mượt.
@@ -135,7 +136,7 @@ small,.m{color:var(--mu);font-size:13px}
    1.6.0: sửa crash Android khi xuất video cuộn/độ phân giải cao (nạp ảnh theo cửa sổ, ImageBitmap, giới hạn 24 fps, bitrate thấp hơn, chế độ quay nhanh mặc định 720p); quay cắt cảnh dùng ảnh gốc thay vì ảnh thu nhỏ; thêm đường cong thời gian từng đoạn trong trình chỉnh sửa; hiện số phiên bản.
    1.5.0: trình chỉnh sửa video có chuyển cảnh, chọn chất lượng, MP4/WebM, phát hiện lần xuất bị đóng đột ngột.
 */
-const VER='1.11.4';
+const VER='1.11.5';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
 const LNM={vi:'tiếng Việt',en:'tiếng Anh',th:'tiếng Thái',zh:'tiếng Trung giản thể'},LGS=['vi','en','th','zh'],LOC={vi:'vi-VN',en:'en-GB',th:'th-TH-u-ca-gregory',zh:'zh-CN'};
 let LG='vi';try{const s=localStorage.getItem('nkc_lang');if(LGS.includes(s))LG=s}catch{}
@@ -375,7 +376,7 @@ function tlRec(c){const ch=[];let r=null;
  const list=VFMT=='webm'?['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm',TLM]:[TLM,'video/webm;codecs=vp8','video/webm'];
  for(const m of list){
   if(!m||!MediaRecorder.isTypeSupported(m))continue;
-  try{r=new MediaRecorder(c.captureStream(24),{mimeType:m,videoBitsPerSecond:bps});break}catch(e){r=null}}
+  try{r=new MediaRecorder(c.captureStream(30),{mimeType:m,videoBitsPerSecond:bps});break}catch(e){r=null}}
  if(!r)throw new Error('Không khởi tạo được MediaRecorder');
  const fin=new Promise(z=>r.onstop=z);
  r.onerror=e=>console.error(e);
@@ -523,7 +524,14 @@ function edCamRaw(c,u){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,lo,h
  br.forEach((b,i)=>{if(c.fq&&c.fq!=b.q.id)return;const l=edBLatest(b,D);if(!l.r)return;const last=b.ph[b.ph.length-1].a,yt=ya(Math.min(D,last)),X=x0+colW*(i+.5),top=Math.max(150,yt-cardH-26);x1=Math.min(x1,X-cardW/2);x2=Math.max(x2,X+cardW/2);y1=Math.min(y1,top);y2=Math.max(y2,yt+12);k++});
  if(!k)return d;let z=zmax;if(c.af!==0){const bw=Math.max(60,x2-x1)+60,bh=Math.max(60,y2-y1)+60;z=Math.min(zmax,W/bw,(H-100)/bh)}
  return{z:Math.max(1,z),x:(x1+x2)/2,y:(y1+y2)/2}}
-function edCam(c,u){const h=.04+.22*(c.sm==null?.6:c.sm),N=12,sg=h/2;let sw=0,z=0,X=0,Y=0;
+function edCamPath(c){const br=edBr(),key=[c.fq,c.af,c.zm,c.ze,c.from,c.to,c.wp,c.sm].join('|');let P=E.cp;if(P&&P.k==key&&P.b===br)return P;
+ const N=300,RW=[];for(let i=0;i<=N;i++)RW.push(edCamRaw(c,i/N));
+ const h=(.04+.22*(c.sm==null?.6:c.sm))*N,K=Math.max(1,Math.round(h)),sg=Math.max(.5,h/2),W=720,H=1280,z=[],X=[],Y=[];
+ for(let i=0;i<=N;i++){let sw=0,a=0,b=0,d=0;for(let j=-K;j<=K;j++){const r=RW[Math.max(0,Math.min(N,i+j))],w=Math.exp(-.5*(j/sg)**2);sw+=w;a+=w*Math.log(r.z);b+=w*r.x;d+=w*r.y}
+  const zz=Math.exp(a/sw),hw=W/(2*zz),hv=(H-100)/(2*zz);z.push(zz);X.push(Math.max(hw,Math.min(W-hw,b/sw)));Y.push(Math.max(100+hv,Math.min(H-hv,d/sw)))}
+ return E.cp={k:key,b:br,N,z,X,Y}}
+function edCam(c,u){const P=edCamPath(c),f=Math.max(0,Math.min(1,u))*P.N,i=Math.min(P.N-1,Math.floor(f)),t=f-i,L=a=>a[i]+(a[i+1]-a[i])*t;return{z:L(P.z),x:L(P.X),y:L(P.Y)}}
+function edCamV3(c,u){const h=.04+.22*(c.sm==null?.6:c.sm),N=12,sg=h/2;let sw=0,z=0,X=0,Y=0;
  for(let i=-N;i<=N;i++){const d=i/N*h,w=Math.exp(-.5*(d/sg)**2),r=edCamRaw(c,Math.max(0,Math.min(1,u+d)));sw+=w;z+=w*Math.log(r.z);X+=w*r.x;Y+=w*r.y}
  z=Math.exp(z/sw);X/=sw;Y/=sw;const W=720,H=1280,hw=W/(2*z),hv=(H-100)/(2*z);return{z,x:Math.max(hw,Math.min(W-hw,X)),y:Math.max(100+hv,Math.min(H-hv,Y))}}
 function edCamOld(c,u){const o=[-.06,-.04,-.02,0,.02,.04,.06];let z=0,X=0,Y=0;o.forEach(d=>{const r=edCamRaw(c,Math.max(0,Math.min(1,u+d)));z+=r.z;X+=r.x;Y+=r.y});z/=o.length;X/=o.length;Y/=o.length;
@@ -550,14 +558,14 @@ function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,
   if(l.r){x.globalAlpha=.35;x.fillStyle=b.col;x.beginPath();x.arc(X,ya(l.r.a),16,0,7);x.fill();x.globalAlpha=1}
   if(l.r&&yt>125&&yt<yBot+30)cards.push({b,i,X,yt,p:l.r})});
  x.setLineDash([9,8]);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(-W,ya(D));x.lineTo(2*W,ya(D));x.stroke();x.setLineDash([]);
- E.keepX=new Set();
- cards.forEach(({b,X,yt,p})=>{const top=Math.max(150,yt-cardH-26),left=X-cardW/2,im=edImgC(p.e,m)||(E.T&&E.T.peek(p.e));E.keepX.add(p.e.id+'@c');
+ E.keepX=new Set();br.forEach(b=>{let n=0;for(const p of b.ph)if(p.a>D&&n<3){n++;edImgC(p.e,m);E.keepX.add(p.e.id+'@c')}});
+ cards.forEach(({b,X,yt,p})=>{const ak=Math.max(0,Math.min(1,(D-p.a)/Math.max(1,(M.to-M.from)/45))),ek=1-(1-ak)*(1-ak);x.save();x.globalAlpha=.2+.8*ek;x.translate(X,yt);x.scale(.8+.2*ek,.8+.2*ek);x.translate(-X,-yt);const top=Math.max(150,yt-cardH-26),left=X-cardW/2,im=edImgC(p.e,m)||(E.T&&E.T.peek(p.e));E.keepX.add(p.e.id+'@c');
   x.strokeStyle=b.col;x.lineWidth=4;x.beginPath();x.moveTo(X,top+cardH);x.lineTo(X,yt);x.stroke();
   x.save();rr(x,left,top,cardW,cardH,14);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;x.fillStyle='#000';x.fill();x.restore();
   x.save();rr(x,left,top,cardW,cardH,14);x.clip();if(im)tlFit(x,im,left,top,cardW,cardH);
   const fs=Math.max(11,Math.min(20,Math.round(cardW/10))),lb=b.q.n,l2='Day '+p.a+(p.e.h!=null?' · '+p.e.h+' cm':'');x.fillStyle='rgba(0,0,0,.62)';x.fillRect(left,top+cardH-fs*2.7,cardW,fs*2.7);
   x.fillStyle='#fff';x.font=`700 ${fs}px sans-serif`;x.fillText(tlWrap(x,lb,cardW-12,1)[0]||'',left+8,top+cardH-fs*2.5);x.fillStyle='#bfe9cf';x.font=`600 ${fs}px sans-serif`;x.fillText(tlWrap(x,l2,cardW-12,1)[0]||'',left+8,top+cardH-fs*1.3);x.restore();
-  x.strokeStyle=b.col;x.lineWidth=4;rr(x,left,top,cardW,cardH,14);x.stroke()});
+  x.strokeStyle=b.col;x.lineWidth=4;rr(x,left,top,cardW,cardH,14);x.stroke();x.restore()});
  x.restore();x.fillStyle='#fff';x.font='700 34px sans-serif';x.fillText(tlWrap(x,sp,W-230,1)[0]||'',24,22);
  const dl='Day '+Math.round(D);x.fillStyle='#7ee2a8';x.font='800 38px sans-serif';x.fillText(dl,W-24-x.measureText(dl).width,20);
  x.fillStyle='rgba(255,255,255,.14)';x.fillRect(24,86,W-48,5);x.fillStyle='#7ee2a8';x.fillRect(24,86,(W-48)*u,5)}
@@ -685,7 +693,7 @@ async function edRender(){if(E.busy||!E.clips.length||!E.K)return;if(!TLM)return
  VFMT=$('#efm').value;try{localStorage.setItem('nkc_exp',E.q+' / '+VFMT+' / '+E.W+'x'+E.H)}catch{}
  try{for(const c of E.clips.slice(0,4))await edPrime(c);
   E.t=0;edDraw();await tlWait(500);const stop=tlRec($('#ec')),t0=performance.now();let lastD=-99;
-  await new Promise(res=>{const fr=()=>{const now=performance.now(),el=(now-t0)/1000;if(now-lastD>=38||el>=T){lastD=now;E.t=Math.min(el,T-.001);edDraw();$('#etm').textContent=TT('Đang xuất video {0}%',Math.round(Math.min(1,el/T)*100))}if(el<T)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr)});
+  await new Promise(res=>{const fr=()=>{const now=performance.now(),el=(now-t0)/1000;if(now-lastD>=30||el>=T){lastD=now;E.t=Math.min(el,T-.001);edDraw();$('#etm').textContent=TT('Đang xuất video {0}%',Math.round(Math.min(1,el/T)*100))}if(el<T)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr)});
   await tlWait(200);const bl=await stop(),u=URL.createObjectURL(bl),v=$('#evd');v.src=u;v.hidden=false;const a=$('#edl');a.href=u;a.download='timelapse.'+(bl.type.includes('mp4')?'mp4':'webm');a.hidden=false;$('#etm').textContent=TT('Xong.')}
  catch(x){$('#etm').textContent=TT('Lỗi: ')+x.message}
  try{localStorage.removeItem('nkc_exp')}catch{}
