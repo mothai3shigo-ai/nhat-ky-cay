@@ -76,10 +76,7 @@ small,.m{color:var(--mu);font-size:13px}
 <section id="s1"><div class="c"><label>Cây</label><select id="jf"></select>
  <label>Tìm theo ghi chú, đặc điểm, loài, sự kiện</label><input id="q" placeholder="vd: lá non, héo, bón phân">
  <div class="r"><input id="d1" type="date"><input id="d2" type="date"><button class="g" id="qx">Xóa lọc</button></div><small id="qc"></small><div id="qt"></div><div id="ch"></div></div>
- <div class="c" id="tl" hidden><div class="r"><div><label>Phạm vi</label><select id="tsc"><option value="one">Một cây</option><option value="grp">Cả nhóm loài</option></select></div><div><label>Kiểu video</label><select id="tmo"><option value="cut">Cắt cảnh</option><option value="scroll">Cuộn mượt</option></select></div></div>
-  <div class="r"><div><label>Giây mỗi mốc</label><input id="sp" type="number" value="0.5" step="0.1" min="0.1"></div><button id="mk">Tạo timelapse</button></div>
-  <div class="r"><div><label>Chất lượng video</label><select id="tqs"><option value="sd">Chuẩn (720×1280)</option><option value="hd">Cao (1080×1920)</option></select></div></div>
-  <small>Video dùng khoảng ngày ở ô lọc phía trên (nếu có).</small>
+ <div class="c" id="tl" hidden><small>Video dùng khoảng ngày ở ô lọc phía trên (nếu có).</small>
   <div class="r"><button class="g" id="ebtn">Chỉnh sửa &amp; ghép clip</button></div>
   <p id="tm" class="m"></p><video id="vd" controls playsinline hidden style="width:100%;border-radius:8px"></video><a id="dl" hidden>Tải video</a></div>
  <div id="el"></div></section>
@@ -126,6 +123,7 @@ small,.m{color:var(--mu);font-size:13px}
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 /* Lịch sử phiên bản (tăng số mỗi lần cập nhật):
+   1.11.0: bỏ khối timelapse cũ (chỉ còn trình chỉnh sửa); sơ đồ nhánh có camera thật: zoom và bám theo ngọn đang mọc (hoặc chọn một cây), kéo zoom đầu/cuối.
    1.10.0: sơ đồ nhánh và so sánh hỗ trợ nhiều cây khác loài (mỗi loài một thân riêng, tối đa 8 cây), danh sách chọn cây gồm mọi loài, thêm màu.
    1.9.0: sơ đồ nhánh có zoom đầu/cuối, bám theo ngọn, kéo khung bằng tay (lăn chuột để zoom), bỏ khoảng trống đầu trục; đường cong 4 điểm; 15 hiệu ứng chuyển cảnh chọn riêng từng đoạn + chế độ xen kẽ; pan và bộ lọc màu cho từng ảnh.
    1.8.0: thêm đoạn "sơ đồ nhánh" trong trình chỉnh sửa: thân = loài, mỗi cây là một nhánh mọc lên theo tuổi (Day), ảnh mới nhất ở ngọn nhánh, chạy dần theo thời gian (có đường cong, từ Day / đến Day), hiện cả mốc bón phân và phun thuốc.
@@ -133,7 +131,7 @@ small,.m{color:var(--mu);font-size:13px}
    1.6.0: sửa crash Android khi xuất video cuộn/độ phân giải cao (nạp ảnh theo cửa sổ, ImageBitmap, giới hạn 24 fps, bitrate thấp hơn, chế độ quay nhanh mặc định 720p); quay cắt cảnh dùng ảnh gốc thay vì ảnh thu nhỏ; thêm đường cong thời gian từng đoạn trong trình chỉnh sửa; hiện số phiên bản.
    1.5.0: trình chỉnh sửa video có chuyển cảnh, chọn chất lượng, MP4/WebM, phát hiện lần xuất bị đóng đột ngột.
 */
-const VER='1.10.0';
+const VER='1.11.0';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
 const LNM={vi:'tiếng Việt',en:'tiếng Anh',th:'tiếng Thái',zh:'tiếng Trung giản thể'},LGS=['vi','en','th','zh'],LOC={vi:'vi-VN',en:'en-GB',th:'th-TH-u-ca-gregory',zh:'zh-CN'};
 let LG='vi';try{const s=localStorage.getItem('nkc_lang');if(LGS.includes(s))LG=s}catch{}
@@ -441,7 +439,7 @@ async function tlScroll(src,ph,spp,title,p,grp,nt,S){S=S||1;
    if(now-lastD>=38||el>=tot+1.8){lastD=now;const pr=Math.min(1,Math.max(0,(el-.6)/tot));dr(pr*max);$('#tm').textContent=TT('Đang quay {0}/{1}',Math.min(src.length,Math.round(pr*src.length)),src.length)}
    if(el<tot+1.8)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr)});
   await tlDone(stop,nt)}finally{T.free()}}
-$('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid);if(!p)return;
+const tlOld=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid);if(!p)return;
  if(!TLM)return alert(TT('Trình duyệt chưa hỗ trợ quay video.'));
  const grp=$('#tsc').value=='grp',scr=$('#tmo').value=='scroll',spp=Math.max(.1,+$('#sp').value||.5),k=nz((p.s||'').trim()),S=$('#tqs').value=='hd'?1.5:1,
   t1=$('#d1').value?new Date($('#d1').value+'T00:00').getTime():0,t2=$('#d2').value?new Date($('#d2').value+'T23:59:59').getTime():1e15;
@@ -458,7 +456,7 @@ $('#mk').onclick=async()=>{const pid=$('#jf').value,p=plants.find(x=>x.id==pid);
   else if(grp)await tlGrid(gp,ph,spp,nt);else await tlCut(p,ph,spp)}
  catch(x){$('#tm').textContent=TT('Lỗi: ')+x.message}
  try{localStorage.removeItem('nkc_exp')}catch{}$('#mk').disabled=false};
-$('#tmo').onchange=()=>{$('#tqs').disabled=$('#tmo').value!='scroll'};$('#tqs').disabled=true;
+
 
 /* ===== video editor: nhiều cây cùng loài (mỗi cây một nhánh/màu), đoạn cuộn, đoạn ảnh, đoạn so sánh, chuyển cảnh, đường cong thời gian, tự lưu dự án ===== */
 const LIN=[1/3,1/3,2/3,2/3],CVP={lin:null,in:[.42,0,1,1],out:[0,0,.58,1],io:[.42,0,.58,1],io2:[.7,0,.3,1]},PAL=['#2da44e','#e0a800','#e8590c','#1f6feb','#a371f7','#db61a2','#17a2b8','#795548','#c92a2a','#5c7cfa'];
@@ -496,7 +494,7 @@ function edKeys(c){if(!c)return[];if(c.k=='p')return[c.id];if(c.k=='c')return ed
 function edKeep(){const keep=new Set(E.keepX||[]);for(let j=E.now-1;j<=E.now+7;j++)edKeys(E.clips[j]).forEach(k=>keep.add(k));
  for(const k of [...E.cache.keys()]){if(E.cache.size<=24)break;if(keep.has(k))continue;const v=E.cache.get(k);if(v&&v.close)try{v.close()}catch{}E.cache.delete(k)}}
 function edPre(c){if(!c)return;if(c.k=='b'){edBPre(c,0,E.W/720);return}if(c.k=='p')edImg(E.by[c.id]);else if(c.k=='c'){const it=edCmp(c),m=edCm(it.length);it.forEach(o=>o.e&&edImgC(o.e,m))}}
-async function edPrime(c){const jobs=[];if(c.k=='b'){const M=edBMeta(c,0),m=Math.ceil(M.cardH*E.W/720);M.br.forEach(b=>{const l=edBLatest(b,M.D);if(l.r)jobs.push([l.r.e,l.r.e.id+'@c',m])})}else if(c.k=='p'){const e=E.by[c.id];jobs.push([e,e.id,E.H])}else if(c.k=='c'){const it=edCmp(c),m=edCm(it.length);it.forEach(o=>o.e&&jobs.push([o.e,o.e.id+'@c',m]))}
+async function edPrime(c){const jobs=[];if(c.k=='b'){const M=edBMeta(c,0),m=Math.ceil(M.cardH*E.W/720*1.8);M.br.forEach(b=>{const l=edBLatest(b,M.D);if(l.r)jobs.push([l.r.e,l.r.e.id+'@c',m])})}else if(c.k=='p'){const e=E.by[c.id];jobs.push([e,e.id,E.H])}else if(c.k=='c'){const it=edCmp(c),m=edCm(it.length);it.forEach(o=>o.e&&jobs.push([o.e,o.e.id+'@c',m]))}
  for(const[e,key,m]of jobs)if(!E.cache.get(key)){const b=await tlBm(e,m,true),o=E.cache.get(key);if(o&&o.close)try{o.close()}catch{}E.cache.set(key,b)}}
 function edBuf(k){let c=E['b'+k];if(!c||c.width!=E.W||c.height!=E.H){c=E['b'+k]=document.createElement('canvas');c.width=E.W;c.height=E.H}return c}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -506,15 +504,19 @@ function edBr(){if(E.bc)return E.bc;const sk=q=>nz((q.s||'').trim()),pl=E.gp.fil
   return{q,sk:sk(q),col:edCol(q.id),ph:ph.map(e=>({e,a:age(e.ts)})),ev:(E.evs||[]).filter(e=>e.plantId==q.id).map(e=>({e,a:age(e.ts)}))}});return E.bc}
 function edBMeta(c,u){const br=edBr(),n=br.length;let maxA=0;br.forEach(b=>b.ph.forEach(p=>maxA=Math.max(maxA,p.a)));let minA=1e9;br.forEach(b=>{if(b.ph.length)minA=Math.min(minA,b.ph[0].a)});if(minA>1e8)minA=0;const to=c.to>0?c.to:maxA,from=Math.min(c.from>0?c.from:minA,to),D=from+(to-from)*u,W=720,H=1280,x0=96,colW=(W-x0-24)/Math.max(1,n),cardW=Math.min(230,colW-14),cardH=Math.round(cardW*4/3);
  const maxD=Math.max(1,maxA,to),lo0=Math.max(0,Math.min(minA,from)-2),span=Math.max(1,maxD-lo0),z0=Math.max(1,c.zm||1),z=z0+(Math.max(1,c.ze||z0)-z0)*u,win=span/z;
- let lo=lo0;if(z>1.001){lo=c.fo?D-win*.62:lo0+(span-win)*(c.pan==null?1:c.pan);lo=Math.max(lo0,Math.min(maxD-win,lo))}
- return{br,n,maxA,to,from,D,W,H,x0,colW,cardW,cardH,maxD,lo,hi:lo+win}}
+ let lo=lo0;
+ return{br,n,maxA,to,from,D,W,H,x0,colW,cardW,cardH,maxD,lo,hi:maxD,z}}
 function edBLatest(b,D){let r=null,nx=null;for(const p of b.ph){if(p.a<=D)r=p;else{nx=p;break}}return{r,nx}}
-function edBPre(c,u,S){const M=edBMeta(c,u),m=Math.ceil(M.cardH*S);M.br.forEach(b=>{const l=edBLatest(b,M.D);if(l.r)edImgC(l.r.e,m);if(l.nx)edImgC(l.nx.e,m)})}
+function edBPre(c,u,S){const M=edBMeta(c,u),m=Math.ceil(M.cardH*S*1.8);M.br.forEach(b=>{const l=edBLatest(b,M.D);if(l.r)edImgC(l.r.e,m);if(l.nx)edImgC(l.nx.e,m)})}
 function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,lo,hi}=M;if(!n)return;
- const cx=i=>x0+colW*(i+.5),yBot=H-190,yTop=150+cardH+26,ya=a=>yBot-((a-lo)/(hi-lo))*(yBot-yTop),m=Math.ceil(cardH*S);const GR=[];br.forEach((b,i)=>{const l=GR[GR.length-1];if(l&&l.k==b.sk)l.a.push(i);else GR.push({k:b.sk,a:[i],n:b.q.s||TT('Chưa rõ loài')})});GR.forEach(g=>g.x=(cx(g.a[0])+cx(g.a[g.a.length-1]))/2);const gx=i=>GR.find(g=>g.a.includes(i)).x;
+ const cx=i=>x0+colW*(i+.5),yBot=H-190,yTop=150+cardH+26,ya=a=>yBot-((a-lo)/(hi-lo))*(yBot-yTop),m=Math.ceil(cardH*S*1.8);const GR=[];br.forEach((b,i)=>{const l=GR[GR.length-1];if(l&&l.k==b.sk)l.a.push(i);else GR.push({k:b.sk,a:[i],n:b.q.s||TT('Chưa rõ loài')})});GR.forEach(g=>g.x=(cx(g.a[0])+cx(g.a[g.a.length-1]))/2);const gx=i=>GR.find(g=>g.a.includes(i)).x;
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1611');g.addColorStop(1,'#1c3527');x.fillStyle=g;x.fillRect(0,0,W,H);x.textBaseline='top';x.lineCap='round';x.lineJoin='round';x.save();x.beginPath();x.rect(0,100,W,H-100);x.clip();
- const st=[1,2,5,10,20,50,100].find(s=>(hi-lo)/s<=7)||200;x.font='600 20px sans-serif';
- for(let a=Math.max(st,Math.ceil(lo/st)*st);a<=hi;a+=st){const y=ya(a);x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;x.beginPath();x.moveTo(x0-22,y);x.lineTo(W-14,y);x.stroke();x.fillStyle='rgba(255,255,255,.42)';x.fillText('Day '+a,12,y-12)}
+ let lx=12,cz=M.z||1;
+ if(cz>1.001){let sx=0,sy=0,sw=0;br.forEach((b,i)=>{const last=b.ph.length?b.ph[b.ph.length-1].a:0,tip=Math.min(D,last),w=(c.fq&&c.fq!=b.q.id)?.001:.12+Math.min(1,Math.max(0,(last-D)/4));sx+=cx(i)*w;sy+=(ya(tip)-cardH*.45)*w;sw+=w});
+  const hv=(H-100)/(2*cz),hw=W/(2*cz),fx=Math.max(hw,Math.min(W-hw,sx/sw)),fy=Math.max(100+hv,Math.min(H-hv,sy/sw));
+  x.translate(W/2,(100+H)/2);x.scale(cz,cz);x.translate(-fx,-fy);lx=fx-hw+12/cz}
+ const st=[1,2,5,10,20,50,100].find(s=>(hi-lo)/s<=7)||200;x.font=`600 ${Math.round(20/cz)}px sans-serif`;
+ for(let a=Math.max(st,Math.ceil(lo/st)*st);a<=hi;a+=st){const y=ya(a);x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;x.beginPath();x.moveTo(-W,y);x.lineTo(2*W,y);x.stroke();x.fillStyle='rgba(255,255,255,.42)';x.fillText('Day '+a,lx,y-12/cz)}
  x.strokeStyle='#8c6a43';x.lineWidth=GR.length>2?16:24;GR.forEach(g=>{x.beginPath();x.moveTo(g.x,H-100);x.lineTo(g.x,yBot+38);x.stroke()});
  const sp=GR.map(g=>g.n).join(' + ');GR.forEach(g=>{x.font=`700 ${GR.length>2?20:26}px sans-serif`;const t=tlWrap(x,g.n,Math.max(60,g.a.length*colW-8),1)[0]||'';x.fillStyle='#e8d9b8';x.fillText(t,g.x-x.measureText(t).width/2,H-78)});
  const cards=[];
@@ -526,7 +528,7 @@ function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,
   b.ph.forEach(p=>{const y=ya(p.a);if(p.a<=D){x.fillStyle=b.col;x.beginPath();x.arc(X,y,8,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke()}else{x.strokeStyle=b.col;x.globalAlpha=.45;x.lineWidth=2.5;x.beginPath();x.arc(X,y,7,0,7);x.stroke();x.globalAlpha=1}});
   if(l.r){x.globalAlpha=.35;x.fillStyle=b.col;x.beginPath();x.arc(X,ya(l.r.a),16,0,7);x.fill();x.globalAlpha=1}
   if(l.r&&yt>125&&yt<yBot+30)cards.push({b,i,X,yt,p:l.r})});
- x.setLineDash([9,8]);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(x0-22,ya(D));x.lineTo(W-14,ya(D));x.stroke();x.setLineDash([]);
+ x.setLineDash([9,8]);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(-W,ya(D));x.lineTo(2*W,ya(D));x.stroke();x.setLineDash([]);
  E.keepX=new Set();
  cards.forEach(({b,X,yt,p})=>{const top=Math.max(150,yt-cardH-26),left=X-cardW/2,im=edImgC(p.e,m)||(E.T&&E.T.peek(p.e));E.keepX.add(p.e.id+'@c');
   x.strokeStyle=b.col;x.lineWidth=4;x.beginPath();x.moveTo(X,top+cardH);x.lineTo(X,yt);x.stroke();
@@ -612,7 +614,7 @@ async function edTog(id){if(E.busy)return;E.bc=null;E.bc=null;
  edGp();edSel(Math.min(E.sel,E.clips.length-1))}
 const edDayOf=()=>{const c=E.clips[E.sel],e=c&&c.k=='p'?E.by[c.id]:null,d=e?dayN(E.pl[e.plantId],e.ts):'?';return d==='?'?7:d};
 const edDate=ts=>new Date(ts-new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,10);
-function edAddBr(){E.clips.splice(E.sel+1,0,{k:'b',d:8,cv:[...CVP.io],from:0,to:0,fo:1});edSel(E.sel+1)}
+function edAddBr(){E.clips.splice(E.sel+1,0,{k:'b',d:8,cv:[...CVP.io],from:0,to:0,zm:2.4,ze:1.3});edSel(E.sel+1)}
 function edAddCmp(){E.clips.splice(E.sel+1,0,{k:'c',d:1.2,mode:'day',ref:edDayOf()});edSel(E.sel+1)}
 function edAutoCmp(){const pl=E.gp.filter(q=>E.on.has(q.id));if(pl.some(q=>!q.d))return alert(TT('Cần ngày trồng của mọi cây để so sánh theo Day. Hãy nhập ngày trồng ở tab Cây, hoặc dùng so sánh theo ngày lịch.'));
  const N=Math.max(1,Math.round(+$('#ecn').value||7));let mx=0;pl.forEach(q=>E.all.forEach(e=>{if(e.plantId==q.id){const d=dayN(q,e.ts);if(d!=='?')mx=Math.max(mx,d)}}));if(!mx)return;
@@ -625,11 +627,11 @@ function edInsp(){const c=E.clips[E.sel];if(!c){$('#ein').innerHTML='';return}
   $('#ecmd').onchange=()=>{const m=$('#ecmd').value;if(m=='day')c.ref=edDayOf();else{let ts=0;E.all.forEach(e=>{if(E.on.has(e.plantId))ts=Math.max(ts,e.ts)});const d=new Date(ts);d.setHours(23,59,59,999);c.ref=d.getTime()}c.mode=m;edInsp();edStrip();edDraw()};
   $('#ecrf').onchange=()=>{if(c.mode=='day')c.ref=Math.max(1,Math.round(+$('#ecrf').value||1));else if($('#ecrf').value)c.ref=new Date($('#ecrf').value+'T23:59:59').getTime();edStrip();edDraw()}}
  else{const pr=edPreset(c.cv);
-  $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${c.k=='s'?TT('Đoạn cuộn nhật ký'):c.k=='b'?TT('Sơ đồ nhánh'):TT('Ảnh ngày {0}',tlDs(E.by[c.id].ts))+(E.gp.length>1?' · '+esc((E.pl[E.by[c.id].plantId]||{}).n):'')}</b>${top}${c.k=='b'?`<div class="r"><div><label>${TT('Từ Day (0 = tự động)')}</label><input id="ebf" type="number" min="0" step="1" value="${c.from||0}"></div><div><label>${TT('Đến Day (0 = tự động)')}</label><input id="ebt" type="number" min="0" step="1" value="${c.to||0}"></div></div><div class="r"><div><label>Zoom đầu (×)</label><input id="ebz" type="number" min="1" max="8" step="0.1" value="${c.zm||1}"></div><div><label>Zoom cuối (×)</label><input id="ebe" type="number" min="1" max="8" step="0.1" value="${c.ze||c.zm||1}"></div></div><label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="ebfo" style="width:auto"${c.fo?' checked':''}>Khung bám theo ngọn đang mọc</label><label>Vị trí khung khi không bám (0 = gốc, 100 = ngọn)</label><input id="ebp" type="range" min="0" max="100" value="${Math.round((c.pan==null?1:c.pan)*100)}" style="padding:0"><small>${TT('Sơ đồ nhánh vẽ các cây cùng loài như những nhánh mọc lên theo tuổi (Day). Ảnh mới nhất của mỗi cây nằm ở ngọn nhánh.')}</small>`:''}${c.k=='p'?`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="einf" style="width:auto"${c.info?' checked':''}>${TT('Hiện thanh thông tin')}</label><label>${TT('Phóng to nhẹ (%)')}</label><input id="ezm" type="number" min="0" max="40" step="1" value="${c.z||0}"><label>Chuyển động ảnh</label><select id="epn"><option value="">Không</option><option value="l">Lia sang trái</option><option value="r">Lia sang phải</option><option value="u">Lia lên</option><option value="d">Lia xuống</option></select><label>Bộ lọc màu</label><select id="efi"><option value="">Không</option><option value="sepia">Sepia</option><option value="bw">Đen trắng</option><option value="warm">Ấm</option><option value="vivid">Rực màu</option><option value="vig">Tối viền</option></select>`:''}
+  $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${c.k=='s'?TT('Đoạn cuộn nhật ký'):c.k=='b'?TT('Sơ đồ nhánh'):TT('Ảnh ngày {0}',tlDs(E.by[c.id].ts))+(E.gp.length>1?' · '+esc((E.pl[E.by[c.id].plantId]||{}).n):'')}</b>${top}${c.k=='b'?`<div class="r"><div><label>${TT('Từ Day (0 = tự động)')}</label><input id="ebf" type="number" min="0" step="1" value="${c.from||0}"></div><div><label>${TT('Đến Day (0 = tự động)')}</label><input id="ebt" type="number" min="0" step="1" value="${c.to||0}"></div></div><div class="r"><div><label>Zoom đầu (×)</label><input id="ebz" type="number" min="1" max="8" step="0.1" value="${c.zm||1}"></div><div><label>Zoom cuối (×)</label><input id="ebe" type="number" min="1" max="8" step="0.1" value="${c.ze||c.zm||1}"></div></div><label>Camera focus vào</label><select id="ebq"><option value="">Tự động (các cây đang mọc)</option>${E.gp.filter(q=>E.on.has(q.id)).map(q=>`<option value="${q.id}"${c.fq==q.id?' selected':''}>${esc(q.n)}</option>`).join('')}</select><small>Zoom từ 1.5× trở lên mới thấy camera bám theo. Lăn chuột trên khung xem trước để zoom.</small><small>${TT('Sơ đồ nhánh vẽ các cây cùng loài như những nhánh mọc lên theo tuổi (Day). Ảnh mới nhất của mỗi cây nằm ở ngọn nhánh.')}</small>`:''}${c.k=='p'?`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="einf" style="width:auto"${c.info?' checked':''}>${TT('Hiện thanh thông tin')}</label><label>${TT('Phóng to nhẹ (%)')}</label><input id="ezm" type="number" min="0" max="40" step="1" value="${c.z||0}"><label>Chuyển động ảnh</label><select id="epn"><option value="">Không</option><option value="l">Lia sang trái</option><option value="r">Lia sang phải</option><option value="u">Lia lên</option><option value="d">Lia xuống</option></select><label>Bộ lọc màu</label><select id="efi"><option value="">Không</option><option value="sepia">Sepia</option><option value="bw">Đen trắng</option><option value="warm">Ấm</option><option value="vivid">Rực màu</option><option value="vig">Tối viền</option></select>`:''}
  <label>${TT('Đường cong thời gian')}</label><select id="ecp"><option value="lin"${pr=='lin'?' selected':''}>${TT('Tuyến tính')}</option><option value="in"${pr=='in'?' selected':''}>${TT('Vào chậm (bắt đầu chậm)')}</option><option value="out"${pr=='out'?' selected':''}>${TT('Ra chậm (kết thúc chậm)')}</option><option value="io"${pr=='io'?' selected':''}>${TT('Chậm hai đầu')}</option><option value="io2"${pr=='io2'?' selected':''}>${TT('Chậm hai đầu mạnh')}</option><option value="custom"${pr=='custom'?' selected':''}>${TT('Tùy chỉnh (kéo hai điểm)')}</option></select>
  <canvas id="ecv" width="260" height="170" style="width:100%;max-width:300px;touch-action:none;margin-top:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);display:block"></canvas>
  <small>${TT('Kéo hai điểm tròn để uốn đường cong. Đoạn cuộn: điều khiển tốc độ cuộn. Đoạn ảnh: điều khiển tốc độ phóng to.')}</small></div>`;
-  if(c.k=='b'){const zc=v=>Math.max(1,Math.min(8,+v||1));$('#ebz').onchange=()=>{c.zm=zc($('#ebz').value);edDraw();edSv()};$('#ebe').onchange=()=>{c.ze=zc($('#ebe').value);edDraw();edSv()};$('#ebfo').onchange=()=>{c.fo=$('#ebfo').checked?1:0;edDraw();edSv()};$('#ebp').oninput=()=>{c.pan=+$('#ebp').value/100;edDraw();edSv()};$('#ebf').onchange=()=>{c.from=Math.max(0,Math.round(+$('#ebf').value||0));edDraw();edSv()};$('#ebt').onchange=()=>{c.to=Math.max(0,Math.round(+$('#ebt').value||0));edDraw();edSv()}}
+  if(c.k=='b'){const zc=v=>Math.max(1,Math.min(8,+v||1));$('#ebz').onchange=()=>{c.zm=zc($('#ebz').value);edDraw();edSv()};$('#ebe').onchange=()=>{c.ze=zc($('#ebe').value);edDraw();edSv()};$('#ebq').onchange=()=>{c.fq=$('#ebq').value||undefined;edDraw();edSv()};$('#ebf').onchange=()=>{c.from=Math.max(0,Math.round(+$('#ebf').value||0));edDraw();edSv()};$('#ebt').onchange=()=>{c.to=Math.max(0,Math.round(+$('#ebt').value||0));edDraw();edSv()}}
   if(c.k=='p'){$('#epn').value=c.pn||'';$('#efi').value=c.fl||'';$('#epn').onchange=()=>{c.pn=$('#epn').value||undefined;edDraw();edSv()};$('#efi').onchange=()=>{c.fl=$('#efi').value||undefined;edDraw();edSv()};$('#einf').onchange=()=>{c.info=$('#einf').checked?1:0;edDraw();edSv()};$('#ezm').onchange=()=>{c.z=Math.max(0,Math.min(40,+$('#ezm').value||0));edDraw();edSv()}}
   $('#ecp').onchange=()=>{const v=$('#ecp').value;if(v!='custom')c.cv=CVP[v]?[...CVP[v],0,1]:null;edDraw();edSv()};
   const cv=$('#ecv');let dr=-1;const hp=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;return{x,y,u:Math.max(0,Math.min(1,(x-20)/(cv.width-40))),v:Math.max(0,Math.min(1,(cv.height-20-y)/(cv.height-34)))}};
