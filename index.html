@@ -113,7 +113,7 @@ small,.m{color:var(--mu);font-size:13px}
   <div class="r"><div><label>Khung ảnh</label><select id="efl"><option value="fit">Vừa khung</option><option value="fill">Lấp đầy (cắt)</option></select></div><button class="g" id="eas">Thêm đoạn cuộn</button><button class="g" id="ers">Đặt lại</button></div>
   <div class="r"><div><label>Chuyển cảnh</label><select id="etx"></select></div><div><label>Thời lượng chuyển cảnh (giây)</label><input id="etd" type="number" value="0.3" step="0.1" min="0.1" max="2"></div></div>
   <div class="r"><div><label>Chất lượng video</label><select id="eqs"><option value="auto">Theo ảnh gốc (tối đa 1080 px ngang)</option><option value="hd">Cao (1080×1920)</option><option value="sd">Chuẩn (720×1280)</option></select></div><div><label>Định dạng video</label><select id="efm"><option value="mp4">MP4 (mặc định)</option><option value="webm">WebM (nhẹ máy hơn)</option></select></div></div>
-  <div id="ecrow" hidden><div class="r"><button id="ecm3">Thêm sơ đồ nhánh</button><button class="g" id="ecm1">Thêm đoạn so sánh</button></div><div class="r"><div><label>Mỗi N ngày (theo Day)</label><input id="ecn" type="number" value="7" min="1" step="1"></div><button class="g" id="ecm2">Tự tạo đoạn so sánh</button></div></div>
+  <div class="r"><div><label>Màu chữ</label><select id="etc"><option value="classic">Classic (trắng/đen)</option><option value="color">Theo màu từng cây</option></select></div></div><div id="ecrow" hidden><div class="r"><button id="ecm3">Thêm sơ đồ nhánh</button><button class="g" id="ecm1">Thêm đoạn so sánh</button></div><div class="r"><div><label>Mỗi N ngày (theo Day)</label><input id="ecn" type="number" value="7" min="1" step="1"></div><button class="g" id="ecm2">Tự tạo đoạn so sánh</button></div></div>
   <small>Chuyển cảnh tự rút ngắn nếu đoạn ảnh quá ngắn.</small>
   <small>Dự án chỉnh sửa tự động lưu trên máy này.</small>
   <small>Chạm một đoạn trên dòng thời gian để chỉnh. Mỗi ảnh là một khung riêng. Xuất video quay theo thời gian thực, hãy giữ màn hình sáng.</small></div>
@@ -123,6 +123,7 @@ small,.m{color:var(--mu);font-size:13px}
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 /* Lịch sử phiên bản (tăng số mỗi lần cập nhật):
+   1.12.0: chọn hiệu ứng hiện ảnh tại mỗi nốt của sơ đồ nhánh (10 kiểu + ngẫu nhiên); chọn màu từng cây (lưu theo cây); chọn màu chữ khi làm clip: classic trắng/đen hoặc theo màu cây.
    1.11.5: camera nhánh tính trước một lần (nhẹ hơn nhiều, hết khựng do tính toán), nạp trước các ảnh sắp hiện (hết thẻ đen), thẻ ảnh mới hiện bằng zoom-in + mờ dần, quay video 30 fps đều.
    1.11.4: sơ đồ nhánh giãn thời gian ở các đoạn nhiều ảnh gần nhau (nhiều cây) và nén các đoạn trống, camera nhờ vậy mượt hơn; thêm thanh Giãn thời gian.
    1.11.3: camera sơ đồ nhánh mượt hơn (làm mượt kiểu Gauss trên cửa sổ rộng, zoom nội suy theo log), thêm thanh Độ mượt camera.
@@ -136,7 +137,7 @@ small,.m{color:var(--mu);font-size:13px}
    1.6.0: sửa crash Android khi xuất video cuộn/độ phân giải cao (nạp ảnh theo cửa sổ, ImageBitmap, giới hạn 24 fps, bitrate thấp hơn, chế độ quay nhanh mặc định 720p); quay cắt cảnh dùng ảnh gốc thay vì ảnh thu nhỏ; thêm đường cong thời gian từng đoạn trong trình chỉnh sửa; hiện số phiên bản.
    1.5.0: trình chỉnh sửa video có chuyển cảnh, chọn chất lượng, MP4/WebM, phát hiện lần xuất bị đóng đột ngột.
 */
-const VER='1.11.5';
+const VER='1.12.0';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
 const LNM={vi:'tiếng Việt',en:'tiếng Anh',th:'tiếng Thái',zh:'tiếng Trung giản thể'},LGS=['vi','en','th','zh'],LOC={vi:'vi-VN',en:'en-GB',th:'th-TH-u-ca-gregory',zh:'zh-CN'};
 let LG='vi';try{const s=localStorage.getItem('nkc_lang');if(LGS.includes(s))LG=s}catch{}
@@ -469,9 +470,9 @@ const FXN=[['none','Không (cắt thẳng)'],['fade','Mờ dần'],['slide','Tr�
 $('#etx').innerHTML=FXN.map(([k,n])=>`<option value="${k}">${TT(n)}</option>`).join('');$('#etx').value='fade';
 function edA(a){a=a||LIN;return[a[0],a[1],a[2],a[3],a[4]==null?0:a[4],a[5]==null?1:a[5]]}
 function edFx(i){let f=E.clips[i].fx||E.tr.fx;if(f=='rand')f=FXR[(i*7+3)%FXR.length];return f}
-const E={p:null,src:[],ph:[],all:[],gp:[],pl:{},on:new Set(),by:{},clips:[],sel:0,t:0,lt:0,now:0,play:false,fill:false,busy:false,th:{},cache:new Map(),T:null,K:null,W:720,H:1280,q:'sd',pw:720,tr:{fx:'fade',d:.3},bA:null,bB:null,fc:0,sv:0};
+const E={tx:'classic',p:null,src:[],ph:[],all:[],gp:[],pl:{},on:new Set(),by:{},clips:[],sel:0,t:0,lt:0,now:0,play:false,fill:false,busy:false,th:{},cache:new Map(),T:null,K:null,W:720,H:1280,q:'sd',pw:720,tr:{fx:'fade',d:.3},bA:null,bB:null,fc:0,sv:0};
 const edTot=()=>E.clips.reduce((a,c)=>a+c.d,0),edStart=i=>E.clips.slice(0,i).reduce((a,c)=>a+c.d,0),edFmt=v=>{v=Math.round(v*10)/10;return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')};
-const edCol=id=>PAL[Math.max(0,E.gp.findIndex(q=>q.id==id))%PAL.length];
+const edCol=id=>{const q=E.pl[id]||plants.find(x=>x.id==id);return(q&&q.col)||PAL[Math.max(0,E.gp.findIndex(z=>z.id==id))%PAL.length]};
 function edBez(a,u){if(!a)return u;const[x1,y1,x2,y2,y0,y3]=edA(a),bx=t=>3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t,by=t=>(1-t)**3*y0+3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t**3*y3;
  let lo=0,hi=1,t=u;for(let i=0;i<18;i++){t=(lo+hi)/2;if(bx(t)<u)lo=t;else hi=t}return by(t)}
 const edCv=(c,u)=>edBez(c.cv,Math.max(0,Math.min(1,u)));
@@ -482,13 +483,13 @@ function edDef(){const n=E.ph.length;E.on=new Set([E.p.id]);E.clips=[{k:'s',d:Ma
 function edFree(){for(const v of E.cache.values())if(v&&v.close)try{v.close()}catch{}E.cache.clear();if(E.T){E.T.free();E.T=null}}
 /* lưu dự án chỉnh sửa trong localStorage (theo cây đang mở) */
 const edKey=()=>'nkc_prj_'+E.p.id;
-function edSave(){try{localStorage.setItem(edKey(),JSON.stringify({c:E.clips,tr:E.tr,f:E.fill,on:[...E.on]}))}catch{}}
+function edSave(){try{localStorage.setItem(edKey(),JSON.stringify({c:E.clips,tr:E.tr,f:E.fill,tx:E.tx,on:[...E.on]}))}catch{}}
 function edSv(){clearTimeout(E.sv);E.sv=setTimeout(edSave,400)}
 async function edLoadPrj(){let j=null;try{j=JSON.parse(localStorage.getItem(edKey())||'null')}catch{}
  if(!j||!Array.isArray(j.c))return false;
  const on=(j.on||[]).filter(id=>E.gp.some(q=>q.id==id));if(!on.length)on.push(E.p.id);E.on=new Set(on);await edThumbs(E.all.filter(e=>E.on.has(e.plantId)));
  const cl=j.c.filter(c=>c&&(c.k=='s'||c.k=='c'||c.k=='b'||(c.k=='p'&&E.by[c.id]&&E.on.has(E.by[c.id].plantId))));if(!cl.length)return false;
- E.clips=cl;if(j.tr&&j.tr.fx)E.tr=j.tr;E.fill=!!j.f;$('#etx').value=E.tr.fx;$('#etd').value=E.tr.d;$('#efl').value=E.fill?'fill':'fit';E.sel=0;E.t=0;return true}
+ E.clips=cl;if(j.tr&&j.tr.fx)E.tr=j.tr;E.fill=!!j.f;E.tx=j.tx||E.tx;$('#etc').value=E.tx;$('#etx').value=E.tr.fx;$('#etd').value=E.tr.d;$('#efl').value=E.fill?'fill':'fit';E.sel=0;E.t=0;return true}
 /* nạp ảnh (ImageBitmap) có bộ nhớ đệm giới hạn */
 function edLoadK(e,key,m){if(E.cache.has(key))return E.cache.get(key);E.cache.set(key,null);
  tlBm(e,m,true).then(r=>{if(E.cache.has(key)){const o=E.cache.get(key);if(o&&o!==r&&o.close)try{o.close()}catch{}E.cache.set(key,r);edKeep();if(!E.play&&!E.busy&&!$('#vx').hidden)edDraw()}else if(r&&r.close)r.close()}).catch(()=>{});return null}
@@ -536,6 +537,20 @@ function edCamV3(c,u){const h=.04+.22*(c.sm==null?.6:c.sm),N=12,sg=h/2;let sw=0,
  z=Math.exp(z/sw);X/=sw;Y/=sw;const W=720,H=1280,hw=W/(2*z),hv=(H-100)/(2*z);return{z,x:Math.max(hw,Math.min(W-hw,X)),y:Math.max(100+hv,Math.min(H-hv,Y))}}
 function edCamOld(c,u){const o=[-.06,-.04,-.02,0,.02,.04,.06];let z=0,X=0,Y=0;o.forEach(d=>{const r=edCamRaw(c,Math.max(0,Math.min(1,u+d)));z+=r.z;X+=r.x;Y+=r.y});z/=o.length;X/=o.length;Y/=o.length;
  const W=720,H=1280,hw=W/(2*z),hv=(H-100)/(2*z);return{z,x:Math.max(hw,Math.min(W-hw,X)),y:Math.max(100+hv,Math.min(H-hv,Y))}}
+const CFX=['pop','fade','grow','rise','drop','bounce','spin','flip','wipe'];
+function edCardFx(x,fx,ak,ek,X,yt,w,h,id){const cy=yt-h/2-13;
+ if(fx=='rand'){let q=0;for(const ch of String(id))q+=ch.charCodeAt(0);fx=CFX[q%CFX.length]}
+ if(fx=='none')return;
+ if(fx=='fade'){x.globalAlpha=ek;return}
+ if(fx=='pop'){x.globalAlpha=.2+.8*ek;x.translate(X,yt);x.scale(.8+.2*ek,.8+.2*ek);x.translate(-X,-yt);return}
+ if(fx=='grow'){x.globalAlpha=Math.min(1,ek*2);x.translate(X,yt);x.scale(Math.max(.01,ek),Math.max(.01,ek));x.translate(-X,-yt);return}
+ if(fx=='rise'){x.globalAlpha=ek;x.translate(0,(1-ek)*60);return}
+ if(fx=='drop'){x.globalAlpha=ek;x.translate(0,-(1-ek)*70);return}
+ if(fx=='bounce'){const b=ak<1?1-Math.pow(1-ak,3)*Math.cos(ak*Math.PI*3.5):1;x.globalAlpha=Math.min(1,ak*4);x.translate(X,yt);x.scale(Math.max(.01,b),Math.max(.01,b));x.translate(-X,-yt);return}
+ if(fx=='spin'){x.globalAlpha=ek;x.translate(X,cy);x.rotate((1-ek)*-.8);x.scale(.6+.4*ek,.6+.4*ek);x.translate(-X,-cy);return}
+ if(fx=='flip'){x.globalAlpha=Math.min(1,ak*3);x.translate(X,cy);x.scale(Math.max(.02,ek),1);x.translate(-X,-cy);return}
+ if(fx=='wipe'){x.beginPath();x.rect(X-w/2-6,yt-h-40,(w+12)*ek,h+60);x.clip()}}
+const edLt=h=>{const n=parseInt(String(h).slice(1),16)||0,m=v=>Math.round(v+(255-v)*.35);return`rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`};
 function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,lo,hi}=M;if(!n)return;
  const cx=i=>x0+colW*(i+.5),yBot=H-190,yTop=150+cardH+26,ya=a=>yBot-((a-lo)/(hi-lo))*(yBot-yTop),m=Math.ceil(cardH*S*1.8);const GR=[];br.forEach((b,i)=>{const l=GR[GR.length-1];if(l&&l.k==b.sk)l.a.push(i);else GR.push({k:b.sk,a:[i],n:b.q.s||TT('Chưa rõ loài')})});GR.forEach(g=>g.x=(cx(g.a[0])+cx(g.a[g.a.length-1]))/2);const gx=i=>GR.find(g=>g.a.includes(i)).x;
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1611');g.addColorStop(1,'#1c3527');x.fillStyle=g;x.fillRect(0,0,W,H);x.textBaseline='top';x.lineCap='round';x.lineJoin='round';x.save();x.beginPath();x.rect(0,100,W,H-100);x.clip();
@@ -547,7 +562,7 @@ function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,
  const st=[1,2,5,10,20,50,100].find(s=>(hi-lo)/s<=7)||200;x.font=`600 ${Math.round(20/cz)}px sans-serif`;
  for(let a=Math.max(st,Math.ceil(lo/st)*st);a<=hi;a+=st){const y=ya(a);x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;x.beginPath();x.moveTo(-W,y);x.lineTo(2*W,y);x.stroke();x.fillStyle='rgba(255,255,255,.42)';x.fillText('Day '+a,lx,y-12/cz)}
  x.strokeStyle='#8c6a43';x.lineWidth=GR.length>2?16:24;GR.forEach(g=>{x.beginPath();x.moveTo(g.x,H-100);x.lineTo(g.x,yBot+38);x.stroke()});
- const sp=GR.map(g=>g.n).join(' + ');GR.forEach(g=>{x.font=`700 ${GR.length>2?20:26}px sans-serif`;const t=tlWrap(x,g.n,Math.max(60,g.a.length*colW-8),1)[0]||'';x.fillStyle='#e8d9b8';x.fillText(t,g.x-x.measureText(t).width/2,H-78)});
+ const sp=GR.map(g=>g.n).join(' + ');GR.forEach(g=>{x.font=`700 ${GR.length>2?20:26}px sans-serif`;const t=tlWrap(x,g.n,Math.max(60,g.a.length*colW-8),1)[0]||'';x.fillStyle=E.tx=='color'?edLt(br[g.a[0]].col):'#fff';x.fillText(t,g.x-x.measureText(t).width/2,H-78)});
  const cards=[];
  br.forEach((b,i)=>{const X=cx(i),tx=gx(i),last=b.ph.length?b.ph[b.ph.length-1].a:0,tip=Math.min(D,last),yt=ya(tip);
   x.lineWidth=7;x.strokeStyle=b.col;x.globalAlpha=.22;x.beginPath();x.moveTo(tx,yBot+38);x.bezierCurveTo(tx,yBot+4,X,yBot+44,X,yBot);x.lineTo(X,Math.min(yBot,ya(last)));x.stroke();
@@ -559,15 +574,15 @@ function edBranch(x,c,u,S){const M=edBMeta(c,u),{br,n,D,W,H,x0,colW,cardW,cardH,
   if(l.r&&yt>125&&yt<yBot+30)cards.push({b,i,X,yt,p:l.r})});
  x.setLineDash([9,8]);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(-W,ya(D));x.lineTo(2*W,ya(D));x.stroke();x.setLineDash([]);
  E.keepX=new Set();br.forEach(b=>{let n=0;for(const p of b.ph)if(p.a>D&&n<3){n++;edImgC(p.e,m);E.keepX.add(p.e.id+'@c')}});
- cards.forEach(({b,X,yt,p})=>{const ak=Math.max(0,Math.min(1,(D-p.a)/Math.max(1,(M.to-M.from)/45))),ek=1-(1-ak)*(1-ak);x.save();x.globalAlpha=.2+.8*ek;x.translate(X,yt);x.scale(.8+.2*ek,.8+.2*ek);x.translate(-X,-yt);const top=Math.max(150,yt-cardH-26),left=X-cardW/2,im=edImgC(p.e,m)||(E.T&&E.T.peek(p.e));E.keepX.add(p.e.id+'@c');
+ cards.forEach(({b,X,yt,p})=>{const ak=Math.max(0,Math.min(1,(D-p.a)/Math.max(1,(M.to-M.from)/45))),ek=1-(1-ak)*(1-ak);x.save();edCardFx(x,c.ce||'pop',ak,ek,X,yt,cardW,cardH,p.e.id);const top=Math.max(150,yt-cardH-26),left=X-cardW/2,im=edImgC(p.e,m)||(E.T&&E.T.peek(p.e));E.keepX.add(p.e.id+'@c');
   x.strokeStyle=b.col;x.lineWidth=4;x.beginPath();x.moveTo(X,top+cardH);x.lineTo(X,yt);x.stroke();
   x.save();rr(x,left,top,cardW,cardH,14);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;x.fillStyle='#000';x.fill();x.restore();
   x.save();rr(x,left,top,cardW,cardH,14);x.clip();if(im)tlFit(x,im,left,top,cardW,cardH);
   const fs=Math.max(11,Math.min(20,Math.round(cardW/10))),lb=b.q.n,l2='Day '+p.a+(p.e.h!=null?' · '+p.e.h+' cm':'');x.fillStyle='rgba(0,0,0,.62)';x.fillRect(left,top+cardH-fs*2.7,cardW,fs*2.7);
-  x.fillStyle='#fff';x.font=`700 ${fs}px sans-serif`;x.fillText(tlWrap(x,lb,cardW-12,1)[0]||'',left+8,top+cardH-fs*2.5);x.fillStyle='#bfe9cf';x.font=`600 ${fs}px sans-serif`;x.fillText(tlWrap(x,l2,cardW-12,1)[0]||'',left+8,top+cardH-fs*1.3);x.restore();
+  x.fillStyle=E.tx=='color'?edLt(b.col):'#fff';x.font=`700 ${fs}px sans-serif`;x.fillText(tlWrap(x,lb,cardW-12,1)[0]||'',left+8,top+cardH-fs*2.5);x.fillStyle=E.tx=='color'?edLt(b.col):'#fff';x.font=`600 ${fs}px sans-serif`;x.fillText(tlWrap(x,l2,cardW-12,1)[0]||'',left+8,top+cardH-fs*1.3);x.restore();
   x.strokeStyle=b.col;x.lineWidth=4;rr(x,left,top,cardW,cardH,14);x.stroke();x.restore()});
  x.restore();x.fillStyle='#fff';x.font='700 34px sans-serif';x.fillText(tlWrap(x,sp,W-230,1)[0]||'',24,22);
- const dl='Day '+Math.round(D);x.fillStyle='#7ee2a8';x.font='800 38px sans-serif';x.fillText(dl,W-24-x.measureText(dl).width,20);
+ const dl='Day '+Math.round(D);x.fillStyle=E.tx=='color'?'#7ee2a8':'#fff';x.font='800 38px sans-serif';x.fillText(dl,W-24-x.measureText(dl).width,20);
  x.fillStyle='rgba(255,255,255,.14)';x.fillRect(24,86,W-48,5);x.fillStyle='#7ee2a8';x.fillRect(24,86,(W-48)*u,5)}
 function edClip(x,i,lt){const c=E.clips[i],W=E.W,H=E.H,S=W/720,u=edCv(c,lt/c.d);
  if(c.k=='s'){x.save();x.scale(S,S);E.K.draw(x,u*E.K.max);x.restore();return}
@@ -587,7 +602,7 @@ function edClip(x,i,lt){const c=E.clips[i],W=E.W,H=E.H,S=W/720,u=edCv(c,lt/c.d);
  if(F&&'filter'in x)x.filter=F;x.drawImage(im,(W-w)/2+dx,(H-h)/2+dy,w,h);x.filter='none';
  if(c.fl=='vig'){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.65)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
  if(c.info){const d=dayN(q,e.ts),f=45*S,g=25*S,tx=(E.on.size>1?q.n+' · ':'')+'Day '+(d==='?'?E.all.indexOf(e)+1:d);x.textBaseline='top';x.font=`700 ${f}px sans-serif`;
-  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(f/2,f/2,x.measureText(tx).width+f,f*1.5);x.fillStyle=E.on.size>1?edCol(q.id):'#fff';x.fillText(tx,f,f*.75);
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(f/2,f/2,x.measureText(tx).width+f,f*1.5);x.fillStyle=E.on.size>1&&E.tx=='color'?edLt(edCol(q.id)):'#fff';x.fillText(tx,f,f*.75);
   x.font=`600 ${g}px sans-serif`;const ln=tlWrap(x,[tlDs(e.ts),e.h?e.h+' cm':'',e.note].filter(Boolean).join(' · '),W-g*2,1)[0]||'';
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-g*2.2,W,g*2.2);x.fillStyle='#fff';x.fillText(ln,g,H-g*1.6)}}
 function edMix(x,A,B,p,fx){const W=E.W,H=E.H,dr=(im,a,b)=>x.drawImage(im,a,b),cl=f=>{x.save();x.beginPath();f();x.clip();x.drawImage(B,0,0);x.restore()};x.fillStyle='#000';x.fillRect(0,0,W,H);
@@ -636,7 +651,7 @@ function edDraw(){const i=edFrame($('#ec').getContext('2d'),E.t);for(let j=1;j<6
 const edLab=c=>c.k=='b'?TT('Nhánh')+' ':c.k=='s'?TT('Cuộn')+' ':c.k=='c'?TT('So sánh')+' '+(c.mode=='day'?'Day '+c.ref:tlDs(c.ref))+' ':'';
 function edStrip(){$('#etl').innerHTML=E.clips.map((c,i)=>{const e=c.k=='p'?E.by[c.id]:null;return `<div class="cl${c.k=='s'?' sc':c.k=='c'?' cm':c.k=='b'?' cb':''}${i==E.sel?' on':''}" data-i="${i}" style="width:${Math.max(54,Math.round(c.d*60))}px${e&&E.th[c.id]?`;background-image:url(${E.th[c.id]})`:''}"><span>${edLab(c)}${c.d}s</span>${e&&E.gp.length>1?`<i style="background:${edCol(e.plantId)}"></i>`:''}</div>`}).join('');edSv()}
 function edGp(){const gp=E.gp;if(gp.length<2){$('#egp').innerHTML='';$('#ecrow').hidden=true;return}
- $('#egp').innerHTML=`<small>${TT('Cây trong clip')}</small><div>`+gp.map(q=>{const on=E.on.has(q.id),col=edCol(q.id);return `<span class="ch" data-p="${q.id}" style="border-color:${col};${on?`background:${col};color:#fff`:''}">● ${esc(q.n)}${q.s?' · '+esc(q.s):''}</span>`}).join('')+'</div>';$('#ecrow').hidden=E.on.size<2}
+ $('#egp').innerHTML=`<small>${TT('Cây trong clip')}</small><div>`+gp.map(q=>{const on=E.on.has(q.id),col=edCol(q.id);return `<span class="ch" data-p="${q.id}" style="border-color:${col};${on?`background:${col};color:#fff`:''}">● ${esc(q.n)}${q.s?' · '+esc(q.s):''}</span><input type="color" data-c="${q.id}" value="${col}" title="Màu cây" style="width:26px;height:26px;padding:0;border:0;background:none;vertical-align:middle;margin:0 6px 0 -2px">`}).join('')+'</div>';$('#ecrow').hidden=E.on.size<2}
 async function edTog(id){if(E.busy)return;E.bc=null;E.bc=null;
  if(E.on.has(id)){if(E.on.size<2)return;E.on.delete(id);E.clips=E.clips.filter(c=>!(c.k=='p'&&E.by[c.id]&&E.by[c.id].plantId==id))}
  else{E.on.add(id);await edThumbs(E.all.filter(e=>e.plantId==id));E.clips.push(...E.all.filter(e=>e.plantId==id).map(edPc))}
@@ -656,11 +671,11 @@ function edInsp(){const c=E.clips[E.sel];if(!c){$('#ein').innerHTML='';return}
   $('#ecmd').onchange=()=>{const m=$('#ecmd').value;if(m=='day')c.ref=edDayOf();else{let ts=0;E.all.forEach(e=>{if(E.on.has(e.plantId))ts=Math.max(ts,e.ts)});const d=new Date(ts);d.setHours(23,59,59,999);c.ref=d.getTime()}c.mode=m;edInsp();edStrip();edDraw()};
   $('#ecrf').onchange=()=>{if(c.mode=='day')c.ref=Math.max(1,Math.round(+$('#ecrf').value||1));else if($('#ecrf').value)c.ref=new Date($('#ecrf').value+'T23:59:59').getTime();edStrip();edDraw()}}
  else{const pr=edPreset(c.cv);
-  $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${c.k=='s'?TT('Đoạn cuộn nhật ký'):c.k=='b'?TT('Sơ đồ nhánh'):TT('Ảnh ngày {0}',tlDs(E.by[c.id].ts))+(E.gp.length>1?' · '+esc((E.pl[E.by[c.id].plantId]||{}).n):'')}</b>${top}${c.k=='b'?`<div class="r"><div><label>${TT('Từ Day (0 = tự động)')}</label><input id="ebf" type="number" min="0" step="1" value="${c.from||0}"></div><div><label>${TT('Đến Day (0 = tự động)')}</label><input id="ebt" type="number" min="0" step="1" value="${c.to||0}"></div></div><label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="ebaf" style="width:auto"${c.af!==0?' checked':''}>Tự canh zoom để chứa đủ ảnh các cây</label><label>Độ mượt camera: <b id="ebsv">${Math.round((c.sm==null?.6:c.sm)*100)}</b>%</label><input id="ebs" type="range" min="0" max="100" value="${Math.round((c.sm==null?.6:c.sm)*100)}" style="padding:0"><label>Giãn thời gian ở đoạn nhiều ảnh: <b id="ebwv">${Math.round((c.wp==null?.7:c.wp)*100)}</b>%</label><input id="ebw2" type="range" min="0" max="100" value="${Math.round((c.wp==null?.7:c.wp)*100)}" style="padding:0"><div class="r"><button id="ebc">Cận cảnh 3×</button><button class="g" id="ebw">Toàn cảnh 1×</button></div><label>Zoom tối đa đầu clip: <b id="ebzv">${c.zm||1}</b>×</label><input id="ebz" type="range" min="1" max="6" step="0.1" value="${c.zm||1}" style="padding:0"><label>Zoom tối đa cuối clip: <b id="ebev">${c.ze||c.zm||1}</b>×</label><input id="ebe" type="range" min="1" max="6" step="0.1" value="${c.ze||c.zm||1}" style="padding:0"><label>Camera focus vào</label><select id="ebq"><option value="">Tự động (các cây đang mọc)</option>${E.gp.filter(q=>E.on.has(q.id)).map(q=>`<option value="${q.id}"${c.fq==q.id?' selected':''}>${esc(q.n)}</option>`).join('')}</select><small>Zoom từ 1.5× trở lên mới thấy camera bám theo. Lăn chuột trên khung xem trước để zoom.</small><small>${TT('Sơ đồ nhánh vẽ các cây cùng loài như những nhánh mọc lên theo tuổi (Day). Ảnh mới nhất của mỗi cây nằm ở ngọn nhánh.')}</small>`:''}${c.k=='p'?`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="einf" style="width:auto"${c.info?' checked':''}>${TT('Hiện thanh thông tin')}</label><label>${TT('Phóng to nhẹ (%)')}</label><input id="ezm" type="number" min="0" max="40" step="1" value="${c.z||0}"><label>Chuyển động ảnh</label><select id="epn"><option value="">Không</option><option value="l">Lia sang trái</option><option value="r">Lia sang phải</option><option value="u">Lia lên</option><option value="d">Lia xuống</option></select><label>Bộ lọc màu</label><select id="efi"><option value="">Không</option><option value="sepia">Sepia</option><option value="bw">Đen trắng</option><option value="warm">Ấm</option><option value="vivid">Rực màu</option><option value="vig">Tối viền</option></select>`:''}
+  $('#ein').innerHTML=`<div class="c" style="margin:0"><b>${c.k=='s'?TT('Đoạn cuộn nhật ký'):c.k=='b'?TT('Sơ đồ nhánh'):TT('Ảnh ngày {0}',tlDs(E.by[c.id].ts))+(E.gp.length>1?' · '+esc((E.pl[E.by[c.id].plantId]||{}).n):'')}</b>${top}${c.k=='b'?`<div class="r"><div><label>${TT('Từ Day (0 = tự động)')}</label><input id="ebf" type="number" min="0" step="1" value="${c.from||0}"></div><div><label>${TT('Đến Day (0 = tự động)')}</label><input id="ebt" type="number" min="0" step="1" value="${c.to||0}"></div></div><label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="ebaf" style="width:auto"${c.af!==0?' checked':''}>Tự canh zoom để chứa đủ ảnh các cây</label><label>Độ mượt camera: <b id="ebsv">${Math.round((c.sm==null?.6:c.sm)*100)}</b>%</label><input id="ebs" type="range" min="0" max="100" value="${Math.round((c.sm==null?.6:c.sm)*100)}" style="padding:0"><label>Giãn thời gian ở đoạn nhiều ảnh: <b id="ebwv">${Math.round((c.wp==null?.7:c.wp)*100)}</b>%</label><input id="ebw2" type="range" min="0" max="100" value="${Math.round((c.wp==null?.7:c.wp)*100)}" style="padding:0"><div class="r"><button id="ebc">Cận cảnh 3×</button><button class="g" id="ebw">Toàn cảnh 1×</button></div><label>Zoom tối đa đầu clip: <b id="ebzv">${c.zm||1}</b>×</label><input id="ebz" type="range" min="1" max="6" step="0.1" value="${c.zm||1}" style="padding:0"><label>Zoom tối đa cuối clip: <b id="ebev">${c.ze||c.zm||1}</b>×</label><input id="ebe" type="range" min="1" max="6" step="0.1" value="${c.ze||c.zm||1}" style="padding:0"><label>Hiệu ứng hiện ảnh tại mỗi nốt</label><select id="ebce">${[['pop','Phóng to + mờ dần'],['fade','Mờ dần'],['grow','Mọc từ ngọn'],['rise','Trồi lên'],['drop','Rơi xuống'],['bounce','Nảy'],['spin','Xoay vào'],['flip','Lật'],['wipe','Quét ngang'],['rand','Ngẫu nhiên mỗi nốt'],['none','Không hiệu ứng']].map(([k,n])=>`<option value="${k}"${(c.ce||'pop')==k?' selected':''}>${n}</option>`).join('')}</select><label>Camera focus vào</label><select id="ebq"><option value="">Tự động (các cây đang mọc)</option>${E.gp.filter(q=>E.on.has(q.id)).map(q=>`<option value="${q.id}"${c.fq==q.id?' selected':''}>${esc(q.n)}</option>`).join('')}</select><small>Zoom từ 1.5× trở lên mới thấy camera bám theo. Lăn chuột trên khung xem trước để zoom.</small><small>${TT('Sơ đồ nhánh vẽ các cây cùng loài như những nhánh mọc lên theo tuổi (Day). Ảnh mới nhất của mỗi cây nằm ở ngọn nhánh.')}</small>`:''}${c.k=='p'?`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="einf" style="width:auto"${c.info?' checked':''}>${TT('Hiện thanh thông tin')}</label><label>${TT('Phóng to nhẹ (%)')}</label><input id="ezm" type="number" min="0" max="40" step="1" value="${c.z||0}"><label>Chuyển động ảnh</label><select id="epn"><option value="">Không</option><option value="l">Lia sang trái</option><option value="r">Lia sang phải</option><option value="u">Lia lên</option><option value="d">Lia xuống</option></select><label>Bộ lọc màu</label><select id="efi"><option value="">Không</option><option value="sepia">Sepia</option><option value="bw">Đen trắng</option><option value="warm">Ấm</option><option value="vivid">Rực màu</option><option value="vig">Tối viền</option></select>`:''}
  <label>${TT('Đường cong thời gian')}</label><select id="ecp"><option value="lin"${pr=='lin'?' selected':''}>${TT('Tuyến tính')}</option><option value="in"${pr=='in'?' selected':''}>${TT('Vào chậm (bắt đầu chậm)')}</option><option value="out"${pr=='out'?' selected':''}>${TT('Ra chậm (kết thúc chậm)')}</option><option value="io"${pr=='io'?' selected':''}>${TT('Chậm hai đầu')}</option><option value="io2"${pr=='io2'?' selected':''}>${TT('Chậm hai đầu mạnh')}</option><option value="custom"${pr=='custom'?' selected':''}>${TT('Tùy chỉnh (kéo hai điểm)')}</option></select>
  <canvas id="ecv" width="260" height="170" style="width:100%;max-width:300px;touch-action:none;margin-top:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);display:block"></canvas>
  <small>${TT('Kéo hai điểm tròn để uốn đường cong. Đoạn cuộn: điều khiển tốc độ cuộn. Đoạn ảnh: điều khiển tốc độ phóng to.')}</small></div>`;
-  if(c.k=='b'){const zc=v=>Math.max(1,Math.min(8,+v||1));$('#ebz').oninput=()=>{c.zm=zc($('#ebz').value);$('#ebzv').textContent=c.zm;edDraw();edSv()};$('#ebe').oninput=()=>{c.ze=zc($('#ebe').value);$('#ebev').textContent=c.ze;edDraw();edSv()};$('#ebc').onclick=()=>{c.zm=c.ze=3;edInsp();edDraw();edSv()};$('#ebw').onclick=()=>{c.zm=c.ze=1;edInsp();edDraw();edSv()};$('#ebw2').oninput=()=>{c.wp=+$('#ebw2').value/100;$('#ebwv').textContent=$('#ebw2').value;edDraw();edSv()};$('#ebs').oninput=()=>{c.sm=+$('#ebs').value/100;$('#ebsv').textContent=$('#ebs').value;edDraw();edSv()};$('#ebaf').onchange=()=>{c.af=$('#ebaf').checked?1:0;edDraw();edSv()};$('#ebq').onchange=()=>{c.fq=$('#ebq').value||undefined;edDraw();edSv()};$('#ebf').onchange=()=>{c.from=Math.max(0,Math.round(+$('#ebf').value||0));edDraw();edSv()};$('#ebt').onchange=()=>{c.to=Math.max(0,Math.round(+$('#ebt').value||0));edDraw();edSv()}}
+  if(c.k=='b'){const zc=v=>Math.max(1,Math.min(8,+v||1));$('#ebz').oninput=()=>{c.zm=zc($('#ebz').value);$('#ebzv').textContent=c.zm;edDraw();edSv()};$('#ebe').oninput=()=>{c.ze=zc($('#ebe').value);$('#ebev').textContent=c.ze;edDraw();edSv()};$('#ebc').onclick=()=>{c.zm=c.ze=3;edInsp();edDraw();edSv()};$('#ebw').onclick=()=>{c.zm=c.ze=1;edInsp();edDraw();edSv()};$('#ebw2').oninput=()=>{c.wp=+$('#ebw2').value/100;$('#ebwv').textContent=$('#ebw2').value;edDraw();edSv()};$('#ebs').oninput=()=>{c.sm=+$('#ebs').value/100;$('#ebsv').textContent=$('#ebs').value;edDraw();edSv()};$('#ebce').onchange=()=>{c.ce=$('#ebce').value;edDraw();edSv()};$('#ebaf').onchange=()=>{c.af=$('#ebaf').checked?1:0;edDraw();edSv()};$('#ebq').onchange=()=>{c.fq=$('#ebq').value||undefined;edDraw();edSv()};$('#ebf').onchange=()=>{c.from=Math.max(0,Math.round(+$('#ebf').value||0));edDraw();edSv()};$('#ebt').onchange=()=>{c.to=Math.max(0,Math.round(+$('#ebt').value||0));edDraw();edSv()}}
   if(c.k=='p'){$('#epn').value=c.pn||'';$('#efi').value=c.fl||'';$('#epn').onchange=()=>{c.pn=$('#epn').value||undefined;edDraw();edSv()};$('#efi').onchange=()=>{c.fl=$('#efi').value||undefined;edDraw();edSv()};$('#einf').onchange=()=>{c.info=$('#einf').checked?1:0;edDraw();edSv()};$('#ezm').onchange=()=>{c.z=Math.max(0,Math.min(40,+$('#ezm').value||0));edDraw();edSv()}}
   $('#ecp').onchange=()=>{const v=$('#ecp').value;if(v!='custom')c.cv=CVP[v]?[...CVP[v],0,1]:null;edDraw();edSv()};
   const cv=$('#ecv');let dr=-1;const hp=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;return{x,y,u:Math.max(0,Math.min(1,(x-20)/(cv.width-40))),v:Math.max(0,Math.min(1,(cv.height-20-y)/(cv.height-34)))}};
@@ -685,7 +700,7 @@ async function edOpen(){const pid=$('#jf').value,p=plants.find(x=>x.id==pid);if(
  if(ph.length<2)return alert(TT('Cần ít nhất 2 ảnh.'));
  const gp=gp0.filter(q=>allp.some(e=>e.plantId==q.id));
  edFree();Object.assign(E,{bc:null,keepX:new Set(),evs,p,src,ph,all:allp,gp,pl:Object.fromEntries(gp0.map(q=>[q.id,q])),on:new Set([pid]),by:Object.fromEntries(allp.map(e=>[e.id,e])),th:{},cache:new Map(),play:false,busy:false,fill:false,K:null,clips:[],q:'sd',tr:{fx:'fade',d:.3}});
- $('#vx').hidden=false;document.body.style.overflow='hidden';$('#evd').hidden=true;$('#edl').hidden=true;$('#efl').value='fit';$('#eqs').value='sd';$('#etx').value='fade';$('#etd').value=.3;$('#epl').textContent='▶';$('#etl').innerHTML='';$('#ein').innerHTML='';$('#egp').innerHTML='';$('#ecrow').hidden=true;
+ $('#vx').hidden=false;document.body.style.overflow='hidden';$('#evd').hidden=true;$('#edl').hidden=true;$('#efl').value='fit';$('#etc').value=E.tx;$('#eqs').value='sd';$('#etx').value='fade';$('#etd').value=.3;$('#epl').textContent='▶';$('#etl').innerHTML='';$('#ein').innerHTML='';$('#egp').innerHTML='';$('#ecrow').hidden=true;
  let w=720;for(const e of [ph[0],ph[ph.length>>1],ph[ph.length-1]]){try{const b=await createImageBitmap(await tlBlob(e,true));w=Math.max(w,b.width);b.close()}catch{}}
  E.pw=w;edSize();await edLoad();const restored=await edLoadPrj();if(!restored)edDef();edGp();edStrip();edInsp();edDraw();if(restored){$('#etm').textContent=TT('Đã mở dự án đã lưu.');setTimeout(()=>{if(!E.busy&&$('#etm').textContent==TT('Đã mở dự án đã lưu.'))$('#etm').textContent=''},2500)}}
 async function edRender(){if(E.busy||!E.clips.length||!E.K)return;if(!TLM)return alert(TT('Trình duyệt chưa hỗ trợ quay video.'));
@@ -705,8 +720,10 @@ $('#epl').onclick=()=>{if(E.play){E.play=false;$('#epl').textContent='▶'}else 
 $('#esk').oninput=()=>{E.play=false;$('#epl').textContent='▶';E.t=+$('#esk').value/1000*edTot();edDraw()};
 $('#etl').onpointerdown=e=>{const d=e.target.closest('.cl');if(d)edSel(+d.dataset.i)};
 $('#egp').onclick=e=>{const d=e.target.closest('.ch');if(d)edTog(d.dataset.p)};
+$('#egp').oninput=e=>{const i=e.target.dataset.c;if(!i)return;const q=plants.find(x=>x.id==i);if(!q)return;q.col=e.target.value;q.u=Date.now();save();E.bc=null;edStrip();edDraw()};
+$('#egp').onchange=e=>{if(e.target.dataset.c)edGp()};
 $('#eap').onclick=()=>{const v=Math.max(.1,Math.min(120,+$('#esp').value||.5));E.clips.forEach(c=>{if(c.k=='p')c.d=v});edStrip();edInsp();edDraw()};
-$('#efl').onchange=()=>{E.fill=$('#efl').value=='fill';edDraw();edSv()};
+$('#etc').onchange=()=>{E.tx=$('#etc').value;edDraw();edSv()};$('#efl').onchange=()=>{E.fill=$('#efl').value=='fill';edDraw();edSv()};
 $('#etx').onchange=()=>{E.tr.fx=$('#etx').value;edDraw();edSv()};
 $('#etd').onchange=()=>{E.tr.d=Math.max(.1,Math.min(2,+$('#etd').value||.3));edDraw();edSv()};
 $('#eqs').onchange=async()=>{E.q=$('#eqs').value;E.play=false;edSize();for(const v of E.cache.values())if(v&&v.close)try{v.close()}catch{}E.cache.clear();await edLoad();edDraw()};
