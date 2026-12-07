@@ -123,6 +123,7 @@ small,.m{color:var(--mu);font-size:13px}
 <nav><button data-t="0" class="on">Chụp</button><button data-t="1">Nhật ký</button><button data-t="2">Cây</button><button data-t="3">Cài đặt</button></nav>
 <script>
 /* Lịch sử phiên bản (tăng số mỗi lần cập nhật):
+   1.12.5: nút Chỉnh sửa & ghép clip luôn hiện ở tab Nhật ký; chưa chọn cây thì tự mở với cây có nhiều ảnh nhất.
    1.12.4: kiểu xếp ảnh nốt cũ zigzag như cành cây: ảnh cũ chìa ra hai bên thân nhánh theo góc nghiêng, nối bằng cành nhỏ, nốt mới nhất nằm trên ngọn.
    1.12.3: tùy chọn giữ ảnh các nốt cũ trên nhánh, xếp chồng theo độ sâu (nốt cũ nhỏ và tối dần, nốt mới nằm trên cùng), tối đa 4 ảnh cũ mỗi nhánh.
    1.12.2: thêm hiệu ứng hiện ảnh như cây mọc: Nảy mầm (mọc từ ngọn, bung lá, đung đưa nhẹ, lúc chuyển thì héo rũ) và Vươn thẳng lên.
@@ -141,7 +142,7 @@ small,.m{color:var(--mu);font-size:13px}
    1.6.0: sửa crash Android khi xuất video cuộn/độ phân giải cao (nạp ảnh theo cửa sổ, ImageBitmap, giới hạn 24 fps, bitrate thấp hơn, chế độ quay nhanh mặc định 720p); quay cắt cảnh dùng ảnh gốc thay vì ảnh thu nhỏ; thêm đường cong thời gian từng đoạn trong trình chỉnh sửa; hiện số phiên bản.
    1.5.0: trình chỉnh sửa video có chuyển cảnh, chọn chất lượng, MP4/WebM, phát hiện lần xuất bị đóng đột ngột.
 */
-const VER='1.12.4';
+const VER='1.12.5';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),J=k=>JSON.parse(localStorage.getItem(k)||'null');
 const LNM={vi:'tiếng Việt',en:'tiếng Anh',th:'tiếng Thái',zh:'tiếng Trung giản thể'},LGS=['vi','en','th','zh'],LOC={vi:'vi-VN',en:'en-GB',th:'th-TH-u-ca-gregory',zh:'zh-CN'};
 let LG='vi';try{const s=localStorage.getItem('nkc_lang');if(LGS.includes(s))LG=s}catch{}
@@ -200,7 +201,7 @@ function render(){
  $('#pss').innerHTML='<option value="">'+TT('Chọn loài đã có...')+'</option>'+[...new Map(plants.filter(p=>p.s&&!p.del).map(p=>[p.s.trim().toLowerCase(),p.s.trim()])).values()].map(x=>`<option>${esc(x)}</option>`).join('');
  $('#sy').textContent=TT('Đồng bộ')+(pend.length?` (${pend.length})`:'');
  const es=all().filter(e=>!$('#jf').value||e.plantId==$('#jf').value).sort((x,y)=>y.ts-x.ts);
- $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=!$('#jf').value;
+ $('#ch').innerHTML=$('#jf').value?chart(es,plants.find(p=>p.id==$('#jf').value)):'';$('#tl').hidden=false;
  const tc={};all().forEach(e=>[...(e.tg||[]),...((e.dx&&e.dx.possible)||[]).map(x=>x.name)].forEach(t=>{t=String(t).trim();if(t)tc[t]=(tc[t]||0)+1}));
  $('#qt').innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([t,n])=>`<span class="ch" data-q="${esc(t)}">${esc(TT(t))} ${n}</span>`).join('');
  const gj={};
@@ -715,7 +716,8 @@ function edPlay(){if(E.play||!E.clips.length)return;if(E.t>=edTot()-.01)E.t=0;E.
 async function edThumbs(list){const todo=list.filter(e=>!E.th[e.id]);let i=0;for(const e of todo){const b=await tlBm(e,96,false);E.th[e.id]=b?tlDu(b):'';if(b)b.close();$('#etm').textContent=TT('Đang tải ảnh {0}/{1}',++i,todo.length)}$('#etm').textContent=''}
 async function edLoad(){if(E.T)E.T.free();E.T=tlTh(Math.min(480,Math.round(320*E.W/720)));await edThumbs(E.all.filter(e=>E.on.has(e.plantId)));
  E.K=tlKit(E.src,E.T,E.p.n+(E.p.s?' · '+E.p.s:''),E.p,false);E.T.cb=()=>{if(!E.play&&!E.busy&&!$('#vx').hidden)edDraw()};await E.K.warm(0);$('#etm').textContent=''}
-async function edOpen(){const pid=$('#jf').value,p=plants.find(x=>x.id==pid);if(!p)return;
+async function edOpen(){let pid=$('#jf').value;if(!pid){const cn={};all().forEach(e=>{if(!e.ev)cn[e.plantId]=(cn[e.plantId]||0)+1});pid=Object.keys(cn).filter(id=>plants.some(q=>q.id==id&&!q.del)).sort((a,b)=>cn[b]-cn[a])[0]||''}
+ const p=plants.find(x=>x.id==pid);if(!p)return alert(TT('Cần ít nhất 2 ảnh.'));
  const t1=$('#d1').value?new Date($('#d1').value+'T00:00').getTime():0,t2=$('#d2').value?new Date($('#d2').value+'T23:59:59').getTime():1e15;
  const k=nz((p.s||'').trim()),gp0=[p,...plants.filter(q=>!q.del&&q.id!=p.id&&k&&nz((q.s||'').trim())==k),...plants.filter(q=>!q.del&&q.id!=p.id&&!(k&&nz((q.s||'').trim())==k))],gs=new Set(gp0.map(q=>q.id));
  const srcAll=all().filter(e=>gs.has(e.plantId)&&e.ts>=t1&&e.ts<=t2).sort((a,b)=>a.ts-b.ts),evs=srcAll.filter(e=>e.ev),src=srcAll.filter(e=>e.plantId==pid),ph=src.filter(e=>!e.ev),allp=srcAll.filter(e=>!e.ev);
