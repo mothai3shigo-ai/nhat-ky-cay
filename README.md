@@ -160,6 +160,7 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 - 03/12/2026: Chụp ảnh không còn bắt buộc chọn cây trước (chọn sau khi chụp được). Bật tự động AI thì tự chọn cây theo loài, loài mới thì tự tạo nhóm. Đã sửa `index.html`, upload đè vào repo app.
 - 14/12/2026: Bản 1.14.0: thêm vùng và độ cao, sửa chu kỳ chăm sóc, đồng bộ cài đặt. Upload đè `index.html`.
 - 14/12/2026: Bản 1.18.0: bảng thời tiết 7 ngày mở sẵn; thêm sự kiện/thẻ "Cây chết" để kết thúc vòng đời cây (có nút Mở lại). Upload đè `index.html`.
+- 14/12/2026: Bản 1.19.0: thêm vùng Nhật Bản: Osaka/Kansai, Sapporo/Hokkaido, Fukuoka/Kyushu, Matsuyama/Shikoku. Upload đè `index.html`.
 
 
 ---
@@ -349,6 +350,7 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
 - 03/12/2026: Taking a photo no longer requires choosing a plant first (you can choose after taking it). With automatic AI on, the plant is picked by species, and a new species creates a new group automatically. `index.html` was edited, upload it over the one in the app repo.
 - 14/12/2026: Version 1.14.0: new regions and elevation, editable care schedule, settings sync. Upload `index.html` over the old one.
 - 14/12/2026: Version 1.18.0: 7-day weather table open by default; new "Plant died / ended" event and tag to end a plant's lifecycle (with Reopen). Upload `index.html` over the old one.
+- 14/12/2026: Version 1.19.0: new Japan regions: Osaka/Kansai, Sapporo/Hokkaido, Fukuoka/Kyushu, Matsuyama/Shikoku. Upload `index.html` over the old one.
 
 
 ---
@@ -538,6 +540,7 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 03/12/2026: ถ่ายภาพไม่ต้องเลือกต้นไม้ก่อนอีกต่อไป (เลือกหลังถ่ายได้) เมื่อเปิด AI อัตโนมัติ จะเลือกต้นไม้ตามชนิดพืช และถ้าเป็นชนิดใหม่จะสร้างกลุ่มใหม่ให้เอง แก้ไข `index.html` แล้ว ให้อัปโหลดทับไฟล์ใน repo แอป
 - 14/12/2026: เวอร์ชัน 1.14.0: เพิ่มพื้นที่และความสูง แก้รอบดูแลได้ ซิงค์การตั้งค่า อัปโหลด `index.html` ทับ
 - 14/12/2026: เวอร์ชัน 1.18.0: ตารางอากาศ 7 วันเปิดไว้เลย เพิ่มเหตุการณ์/แท็ก "ต้นไม้ตาย" เพื่อจบวงจรชีวิตต้นไม้ (มีปุ่มเปิดใหม่) อัปโหลด `index.html` ทับ
+- 14/12/2026: เวอร์ชัน 1.19.0: เพิ่มพื้นที่ในญี่ปุ่น: โอซากะ/คันไซ ซัปโปโร/ฮอกไกโด ฟุกุโอกะ/คิวชู มัตสึยามะ/ชิโกกุ อัปโหลด `index.html` ทับ
 
 
 ---
@@ -727,3 +730,4 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 03/12/2026：拍照不再要求先选择植物（拍完再选也可以）。开启自动 AI 后，会按品种选择植物，新品种会自动新建分组。已修改 `index.html`，请上传覆盖应用仓库中的文件。
 - 14/12/2026：1.14.0 版：新增地区和海拔、可修改养护周期、同步设置。请上传覆盖 `index.html`。
 - 14/12/2026：1.18.0 版：7 天天气表默认展开；新增“植株死亡”事件和标签，用于结束植株生命周期（可重新开启）。请上传覆盖 `index.html`。
+- 14/12/2026：1.19.0 版：新增日本地区：大阪/关西、札幌/北海道、福冈/九州、松山/四国。请上传覆盖 `index.html`。
