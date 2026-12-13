@@ -49,6 +49,14 @@ Không ghi token hay API key vào file này.
 - Khôi phục ảnh đã xóa cứng hoặc bị mất khỏi nhật ký: tab Cài đặt, Khôi phục ảnh đã xóa, Tìm. App quét lịch sử commit (các file ảnh đã bị xóa, tối đa khoảng 40 commit gần nhất mỗi repo) và các file ảnh còn trong repo nhưng không có trong `data.json`. Ảnh dựng lại từ tên file có thể mất chiều cao, ghi chú, thẻ nếu không tìm thấy bản `data.json` cũ.
 - Tab Cài đặt có khung Mã nguồn: link GitHub, tải ZIP, sao chép lệnh clone và link các repo chứa ảnh khác (để người xem muốn clone thì tiện).
 - Nhiều repo ảnh: khi repo đầy thì chuyển sang repo mới, ảnh cũ vẫn hiện.
+- Giao diện 4 ngôn ngữ: Việt, Anh, Thái, Trung.
+- Lịch chăm sóc theo loại cây và ngày trồng: thẻ Việc cần làm (Xong, hoãn 3 ngày), xuất file `.ics`, thông báo khi mở app. Sửa được ngày mốc, chu kỳ, bật/tắt từng việc (mở chi tiết cây ở tab Cây).
+- Danh mục giống hoa ly, lọc theo chiều cao, mùi thơm, dạng hoa.
+- Khu vực trồng (gồm California, Arkansas, British Columbia...) và độ cao: gợi ý mùa trồng, che nắng, chống rét. Chỉ là ước lượng để tham khảo.
+- Trình chỉnh video: chữ trên ảnh, font, màu cây, sơ đồ nhánh, lưu profile cấu hình.
+- Chu kỳ đã sửa và khu vực mặc định được đồng bộ vào `data.json`. File này công khai nên người khác xem được khu vực và độ cao bạn chọn.
+- Cảnh báo thời tiết 7 ngày (dữ liệu Open-Meteo, gửi tọa độ khu vực hoặc tên vùng tự chọn). Chỉnh cỡ chữ, vị trí cho đoạn so sánh, cuộn (bản 1.15.0). Lịch sử việc đã Xong (1.16.0). Bảng 7 ngày hiện sẵn, không cần bấm mở (1.18.0).
+- Cây chết hoặc bị phá (chuột, mèo, chó cắn mầm...): ghi sự kiện "Cây chết / kết thúc" hoặc gắn thẻ "Cây chết" khi chụp ảnh để kết thúc vòng đời cây. Cây đó hết nhắc việc và hết tính thời tiết, nhật ký và ảnh cũ vẫn giữ, có nút Mở lại (1.18.0).
 
 Chưa làm: mã QR làm vật chuẩn, nhận diện loài bằng Pl@ntNet, nắn lại góc chụp, gắn thẻ AI hàng loạt cho ảnh cũ, nhận diện offline bằng mô hình CLIP chạy trong trình duyệt.
 
@@ -78,7 +86,7 @@ Repo ảnh chỉ cần README lúc tạo. Thư mục `photos/` do app tự tạo
 - Chụp và Lưu: ảnh nằm trên máy (đang ghi "chờ đồng bộ"). Bấm **Đồng bộ** thì đẩy lên GitHub trong một commit.
 - Ghi lên GitHub cần token. Xem ảnh công khai thì không cần đăng nhập gì.
 - Mỗi mốc ảnh có trường `rp` ghi tên repo chứa ảnh. Ảnh cũ không có `rp` thì app hiểu là nằm cùng repo app.
-- Cấu trúc `data.json`: `plants` (id, n tên, s loài, d ngày trồng, u thời điểm sửa) và `entries` (ảnh: id, plantId, ts, h chiều cao, note, tg thẻ, ai kết quả AI, dx chẩn đoán sâu bệnh, img, th, rp; sự kiện: thêm `ev`).
+- Cấu trúc `data.json`: `plants` (id, n tên, s loài, d ngày trồng, u thời điểm sửa) và `entries` (ảnh: id, plantId, ts, h chiều cao, note, tg thẻ, ai kết quả AI, dx chẩn đoán sâu bệnh, img, th, rp; sự kiện: thêm `ev`). Ngoài ra có `edprof` (profile video), `careed` (chu kỳ đã sửa), `rg` (khu vực mặc định).
 
 ## Cài đặt từ đầu
 
@@ -150,6 +158,8 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 - (ghi ngày, việc đã làm: tạo repo, đổi repo ảnh, đổi token...)
 - 03/12/2026: README cập nhật theo bản app có tìm kiếm, thẻ đặc điểm, tự động AI khi chụp, nhiều repo ảnh.
 - 03/12/2026: Chụp ảnh không còn bắt buộc chọn cây trước (chọn sau khi chụp được). Bật tự động AI thì tự chọn cây theo loài, loài mới thì tự tạo nhóm. Đã sửa `index.html`, upload đè vào repo app.
+- 14/12/2026: Bản 1.14.0: thêm vùng và độ cao, sửa chu kỳ chăm sóc, đồng bộ cài đặt. Upload đè `index.html`.
+- 14/12/2026: Bản 1.18.0: bảng thời tiết 7 ngày mở sẵn; thêm sự kiện/thẻ "Cây chết" để kết thúc vòng đời cây (có nút Mở lại). Upload đè `index.html`.
 
 
 ---
@@ -170,7 +180,7 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 
 A web app for taking photos, measuring height and tracking plant growth every day. There is no separate server: the interface runs on GitHub Pages, and photos and data are stored directly in GitHub repos.
 
-> The app interface is currently in Vietnamese. Button and tab names below are given in English with the Vietnamese label in parentheses on first use.
+> The app interface supports Vietnamese, English, Thai and Chinese. Button and tab names below are given in English with the Vietnamese label in parentheses on first use.
 
 | Vietnamese label | English |
 |---|---|
@@ -227,6 +237,14 @@ Do not write tokens or API keys in this file.
 - Recover photos that were hard-deleted or lost from the journal: Settings tab, Recover deleted photos, Search. The app scans commit history (deleted image files, up to about the 40 most recent commits per repo) and image files that are still in the repo but not in `data.json`. Photos rebuilt from file names may lose height, notes and tags if no older copy of `data.json` is found.
 - The Settings tab has a Source code panel: GitHub link, ZIP download, copy the clone command, and links to the other repos holding photos (handy for viewers who want to clone).
 - Multiple photo repos: when a repo is full, switch to a new one, and old photos still show.
+- Interface in 4 languages: Vietnamese, English, Thai, Chinese.
+- Care schedule by plant type and planting date: to-do card (Done, snooze 3 days), `.ics` export, notification when the app opens. Start day, repeat interval and each task's on/off can be edited (open the plant's details in the Plants tab).
+- Lily variety catalog, filtered by height, scent and flower form.
+- Growing region (including California, Arkansas, British Columbia...) and elevation: tips on season, shade and cold protection. Estimates for reference only.
+- Video editor: text on photos, fonts, plant colors, branch diagram, saved setting profiles.
+- Edited schedules and the default region sync to `data.json`. That file is public, so others can see your region and elevation.
+- 7-day weather alerts (Open-Meteo data; sends region coordinates or your custom region name). Text size and position for compare and scroll (1.15.0). History of completed care tasks (1.16.0). The 7-day table is shown open by default (1.18.0).
+- Plant died or was destroyed (rodents, cats, dogs biting off seedlings...): log the event "Plant died / ended" or add the "Plant died" tag when taking a photo to end that plant's lifecycle. It stops care reminders and weather checks, keeps its journal and photos, and has a Reopen button (1.18.0).
 
 Not done yet: QR code as a reference object, species recognition with Pl@ntNet, perspective correction of the shot, bulk AI tagging for old photos, offline recognition with a CLIP model running in the browser.
 
@@ -257,7 +275,7 @@ Phone (app)  --token-->  GitHub API
 - Take a photo and Save: the photo stays on the phone (marked "waiting to sync"). Tap **Sync** to push everything to GitHub in one commit.
 - Writing to GitHub needs a token. Viewing photos publicly needs no login.
 - Each photo entry has an `rp` field with the name of the repo holding the photo. Old photos without `rp` are understood to be in the same repo as the app.
-- `data.json` structure: `plants` (id, n name, s species, d planting date, u last edited time) and `entries` (photo: id, plantId, ts, h height, note, tg tags, ai AI result, dx pest/disease diagnosis, img, th, rp; event: adds `ev`).
+- `data.json` structure: `plants` (id, n name, s species, d planting date, u last edited time) and `entries` (photo: id, plantId, ts, h height, note, tg tags, ai AI result, dx pest/disease diagnosis, img, th, rp; event: adds `ev`). Also `edprof` (video profiles), `careed` (edited schedules), `rg` (default region).
 
 ## Setup from scratch
 
@@ -329,6 +347,8 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
 - (write the date and what was done: created repo, changed photo repo, changed token...)
 - 03/12/2026: README updated for the app version with search, feature tags, automatic AI on capture, multiple photo repos.
 - 03/12/2026: Taking a photo no longer requires choosing a plant first (you can choose after taking it). With automatic AI on, the plant is picked by species, and a new species creates a new group automatically. `index.html` was edited, upload it over the one in the app repo.
+- 14/12/2026: Version 1.14.0: new regions and elevation, editable care schedule, settings sync. Upload `index.html` over the old one.
+- 14/12/2026: Version 1.18.0: 7-day weather table open by default; new "Plant died / ended" event and tag to end a plant's lifecycle (with Reopen). Upload `index.html` over the old one.
 
 
 ---
@@ -349,7 +369,7 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
 
 เว็บแอปสำหรับถ่ายภาพ วัดความสูง และติดตามการเจริญเติบโตของต้นไม้ทุกวัน ไม่มีเซิร์ฟเวอร์แยกต่างหาก: หน้าจอทำงานบน GitHub Pages ส่วนรูปภาพและข้อมูลเก็บไว้ใน repo ของ GitHub โดยตรง
 
-> ปัจจุบันหน้าจอของแอปเป็นภาษาเวียดนาม ชื่อปุ่มและแท็บด้านล่างจึงเขียนเป็นภาษาไทยพร้อมป้ายภาษาเวียดนามในวงเล็บตามตารางนี้
+> แอปรองรับ 4 ภาษา ชื่อปุ่มและแท็บด้านล่างเขียนเป็นภาษาไทยพร้อมป้ายภาษาเวียดนามในวงเล็บตามตารางนี้
 
 | ป้ายในแอป (เวียดนาม) | ภาษาไทย |
 |---|---|
@@ -406,6 +426,14 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
 - กู้คืนรูปที่ถูกลบถาวรหรือหายจากบันทึก: แท็บตั้งค่า กู้คืนรูปที่ลบแล้ว ค้นหา แอปสแกนประวัติ commit (ไฟล์รูปที่ถูกลบ สูงสุดประมาณ 40 commit ล่าสุดต่อ repo) และไฟล์รูปที่ยังอยู่ใน repo แต่ไม่มีใน `data.json` รูปที่สร้างกลับจากชื่อไฟล์อาจสูญเสียความสูง บันทึกย่อ และแท็ก หากไม่พบ `data.json` ฉบับเก่า
 - แท็บตั้งค่ามีกรอบซอร์สโค้ด: ลิงก์ GitHub ดาวน์โหลด ZIP คัดลอกคำสั่ง clone และลิงก์ repo อื่นที่เก็บรูป (สะดวกสำหรับผู้ชมที่อยากทำ clone)
 - หลาย repo รูป: เมื่อ repo เต็มให้เปลี่ยนไปใช้ repo ใหม่ รูปเก่ายังแสดงได้
+- หน้าจอ 4 ภาษา: เวียดนาม อังกฤษ ไทย จีน
+- ตารางดูแลตามชนิดต้นไม้และวันปลูก: การ์ดงานที่ต้องทำ (เสร็จ เลื่อน 3 วัน) ส่งออกไฟล์ `.ics` และแจ้งเตือนเมื่อเปิดแอป แก้วันเริ่ม รอบทำซ้ำ และเปิด/ปิดแต่ละงานได้ (เปิดรายละเอียดต้นไม้ในแท็บต้นไม้)
+- รายการพันธุ์ลิลลี่ กรองตามความสูง กลิ่น และรูปดอก
+- พื้นที่ปลูก (รวมแคลิฟอร์เนีย อาร์คันซอ บริติชโคลัมเบีย...) และความสูง: คำแนะนำฤดูปลูก การพรางแสง และกันหนาว เป็นค่าประมาณเพื่ออ้างอิง
+- ตัวตัดต่อวิดีโอ: ข้อความบนรูป ฟอนต์ สีต้นไม้ แผนภาพกิ่ง และโปรไฟล์การตั้งค่า
+- รอบดูแลที่แก้ไขและพื้นที่เริ่มต้นจะซิงค์ไปที่ `data.json` ซึ่งเป็นสาธารณะ ผู้อื่นจึงเห็นพื้นที่และความสูงที่เลือก
+- เตือนสภาพอากาศ 7 วัน (ข้อมูล Open-Meteo ส่งพิกัดพื้นที่หรือชื่อพื้นที่ที่กำหนดเอง) ปรับขนาดและตำแหน่งข้อความในส่วนเปรียบเทียบ เลื่อน (1.15.0) ประวัติงานที่ทำแล้ว (1.16.0) ตาราง 7 วันแสดงเปิดไว้เลย (1.18.0)
+- ต้นไม้ตายหรือถูกทำลาย (หนู แมว สุนัขกัดต้นอ่อน...): บันทึกเหตุการณ์ "ต้นไม้ตาย / สิ้นสุด" หรือใส่แท็ก "ต้นไม้ตาย" ตอนถ่ายภาพ เพื่อจบวงจรชีวิตต้นนั้น จะไม่มีการเตือนงานดูแลและไม่นับอากาศอีก บันทึกและรูปเก่ายังอยู่ และมีปุ่มเปิดใหม่ (1.18.0)
 
 ยังไม่ได้ทำ: QR code เป็นวัตถุอ้างอิง การจำแนกชนิดพืชด้วย Pl@ntNet การปรับมุมภาพให้ตรง การติดแท็ก AI ให้รูปเก่าเป็นชุด การจำแนกแบบออฟไลน์ด้วยโมเดล CLIP ที่รันในเบราว์เซอร์
 
@@ -436,7 +464,7 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - ถ่ายภาพแล้วบันทึก: รูปอยู่ในเครื่อง (ระบุว่า "รอซิงค์") กด **ซิงค์** เพื่อส่งขึ้น GitHub ใน commit เดียว
 - การเขียนลง GitHub ต้องใช้โทเค็น การดูรูปแบบสาธารณะไม่ต้องเข้าสู่ระบบ
 - รายการรูปแต่ละรายการมีฟิลด์ `rp` ระบุชื่อ repo ที่เก็บรูป รูปเก่าที่ไม่มี `rp` แอปถือว่าอยู่ใน repo เดียวกับแอป
-- โครงสร้าง `data.json`: `plants` (id, n ชื่อ, s ชนิดพืช, d วันที่ปลูก, u เวลาที่แก้ไข) และ `entries` (รูป: id, plantId, ts, h ความสูง, note, tg แท็ก, ai ผลลัพธ์ AI, dx ผลวินิจฉัยศัตรูพืช/โรค, img, th, rp; กิจกรรม: เพิ่ม `ev`)
+- โครงสร้าง `data.json`: `plants` (id, n ชื่อ, s ชนิดพืช, d วันที่ปลูก, u เวลาที่แก้ไข) และ `entries` (รูป: id, plantId, ts, h ความสูง, note, tg แท็ก, ai ผลลัพธ์ AI, dx ผลวินิจฉัยศัตรูพืช/โรค, img, th, rp; กิจกรรม: เพิ่ม `ev`) และมี `edprof`, `careed`, `rg` (โปรไฟล์วิดีโอ รอบที่แก้ไข พื้นที่เริ่มต้น)
 
 ## ติดตั้งตั้งแต่ต้น
 
@@ -508,6 +536,8 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - (เขียนวันที่และสิ่งที่ทำ: สร้าง repo เปลี่ยน repo รูป เปลี่ยนโทเค็น...)
 - 03/12/2026: อัปเดต README ตามแอปเวอร์ชันที่มีการค้นหา แท็กลักษณะ AI อัตโนมัติตอนถ่ายภาพ และหลาย repo รูป
 - 03/12/2026: ถ่ายภาพไม่ต้องเลือกต้นไม้ก่อนอีกต่อไป (เลือกหลังถ่ายได้) เมื่อเปิด AI อัตโนมัติ จะเลือกต้นไม้ตามชนิดพืช และถ้าเป็นชนิดใหม่จะสร้างกลุ่มใหม่ให้เอง แก้ไข `index.html` แล้ว ให้อัปโหลดทับไฟล์ใน repo แอป
+- 14/12/2026: เวอร์ชัน 1.14.0: เพิ่มพื้นที่และความสูง แก้รอบดูแลได้ ซิงค์การตั้งค่า อัปโหลด `index.html` ทับ
+- 14/12/2026: เวอร์ชัน 1.18.0: ตารางอากาศ 7 วันเปิดไว้เลย เพิ่มเหตุการณ์/แท็ก "ต้นไม้ตาย" เพื่อจบวงจรชีวิตต้นไม้ (มีปุ่มเปิดใหม่) อัปโหลด `index.html` ทับ
 
 
 ---
@@ -528,7 +558,7 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 
 一个用来拍照、测量高度并每天记录植物生长情况的网页应用。没有独立服务器：界面运行在 GitHub Pages 上，照片和数据直接存放在 GitHub 仓库中。
 
-> 目前应用界面是越南语。下表列出应用内标签与中文的对照，下文的按钮和标签名称均使用中文。
+> 应用支持 4 种语言。下表列出应用内标签与中文的对照，下文的按钮和标签名称均使用中文。
 
 | 应用内标签（越南语） | 中文 |
 |---|---|
@@ -585,6 +615,14 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 恢复被彻底删除或从日记中丢失的照片：设置标签页，恢复已删除的照片，搜索。应用会扫描提交历史（已被删除的图片文件，每个仓库最多约最近 40 次提交），以及仍在仓库里但不在 `data.json` 中的图片文件。如果找不到旧版 `data.json`，根据文件名重建的照片可能会丢失高度、备注和标签。
 - 设置标签页有源代码面板：GitHub 链接、下载 ZIP、复制 clone 命令，以及其他存放照片的仓库链接（方便想 clone 的访客）。
 - 多个照片仓库：仓库满了就换到新仓库，旧照片仍然可以显示。
+- 界面支持 4 种语言：越南语、英语、泰语、中文。
+- 按植物类型和种植日期的养护日程：待办卡片（完成、推迟 3 天）、导出 `.ics`、打开应用时通知。可修改起始天数、重复间隔、开关每项任务（在植物标签页展开植物详情）。
+- 百合品种目录，可按高度、香味、花型筛选。
+- 种植地区（含加利福尼亚、阿肯色、不列颠哥伦比亚等）和海拔：给出种植季节、遮阳、防寒建议，仅为估算参考。
+- 视频编辑器：照片文字、字体、植物颜色、分支图、配置档案。
+- 修改后的周期和默认地区会同步到 `data.json`。该文件是公开的，他人可以看到你选的地区和海拔。
+- 7 天天气预警（Open-Meteo 数据；会发送地区坐标或自定义地区名）。对比、滚动可调文字大小和位置（1.15.0）。已完成养护任务记录（1.16.0）。7 天表格默认展开（1.18.0）。
+- 植株死亡或被破坏（老鼠、猫、狗咬断幼苗等）：记录事件“植株死亡 / 结束”，或拍照时加上“植株死亡”标签，即可结束该植株的生命周期。之后不再提醒养护、不再计入天气，日记和旧照片保留，并有“重新开启”按钮（1.18.0）。
 
 尚未实现：二维码作为参照物、用 Pl@ntNet 识别品种、拍摄角度校正、为旧照片批量添加 AI 标签、用在浏览器中运行的 CLIP 模型进行离线识别。
 
@@ -615,7 +653,7 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 拍照并保存：照片先留在手机上（标记为“待同步”）。点**同步**，会把所有内容用一次提交推送到 GitHub。
 - 写入 GitHub 需要令牌。公开查看照片不需要登录。
 - 每条照片记录有 `rp` 字段，写明存放照片的仓库名。没有 `rp` 的旧照片，应用认为它们与应用在同一个仓库。
-- `data.json` 结构：`plants`（id、n 名称、s 品种、d 种植日期、u 最后修改时间）和 `entries`（照片：id、plantId、ts、h 高度、note、tg 标签、ai AI 结果、dx 病虫害诊断、img、th、rp；事件：增加 `ev`）。
+- `data.json` 结构：`plants`（id、n 名称、s 品种、d 种植日期、u 最后修改时间）和 `entries`（照片：id、plantId、ts、h 高度、note、tg 标签、ai AI 结果、dx 病虫害诊断、img、th、rp；事件：增加 `ev`）。另有 `edprof`（视频配置）、`careed`（修改过的周期）、`rg`（默认地区）。
 
 ## 从零开始安装
 
@@ -687,3 +725,5 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - （写下日期和所做的事：创建仓库、更换照片仓库、更换令牌……）
 - 03/12/2026：根据带有搜索、特征标签、拍照时自动 AI、多个照片仓库的应用版本更新 README。
 - 03/12/2026：拍照不再要求先选择植物（拍完再选也可以）。开启自动 AI 后，会按品种选择植物，新品种会自动新建分组。已修改 `index.html`，请上传覆盖应用仓库中的文件。
+- 14/12/2026：1.14.0 版：新增地区和海拔、可修改养护周期、同步设置。请上传覆盖 `index.html`。
+- 14/12/2026：1.18.0 版：7 天天气表默认展开；新增“植株死亡”事件和标签，用于结束植株生命周期（可重新开启）。请上传覆盖 `index.html`。
