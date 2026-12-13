@@ -8,6 +8,8 @@
   <a href="#th">ภาษาไทย</a>
   &nbsp;|&nbsp;
   <a href="#zh">中文</a>
+  &nbsp;|&nbsp;
+  <a href="#ja">日本語</a>
 </p>
 
 # Nhật ký cây (PWA chạy trên GitHub Pages)
@@ -49,7 +51,7 @@ Không ghi token hay API key vào file này.
 - Khôi phục ảnh đã xóa cứng hoặc bị mất khỏi nhật ký: tab Cài đặt, Khôi phục ảnh đã xóa, Tìm. App quét lịch sử commit (các file ảnh đã bị xóa, tối đa khoảng 40 commit gần nhất mỗi repo) và các file ảnh còn trong repo nhưng không có trong `data.json`. Ảnh dựng lại từ tên file có thể mất chiều cao, ghi chú, thẻ nếu không tìm thấy bản `data.json` cũ.
 - Tab Cài đặt có khung Mã nguồn: link GitHub, tải ZIP, sao chép lệnh clone và link các repo chứa ảnh khác (để người xem muốn clone thì tiện).
 - Nhiều repo ảnh: khi repo đầy thì chuyển sang repo mới, ảnh cũ vẫn hiện.
-- Giao diện 4 ngôn ngữ: Việt, Anh, Thái, Trung.
+- Giao diện 5 ngôn ngữ: Việt, Anh, Thái, Trung, Nhật (tiếng Nhật thêm ở bản 1.20.0).
 - Lịch chăm sóc theo loại cây và ngày trồng: thẻ Việc cần làm (Xong, hoãn 3 ngày), xuất file `.ics`, thông báo khi mở app. Sửa được ngày mốc, chu kỳ, bật/tắt từng việc (mở chi tiết cây ở tab Cây).
 - Danh mục giống hoa ly, lọc theo chiều cao, mùi thơm, dạng hoa.
 - Khu vực trồng (gồm California, Arkansas, British Columbia...) và độ cao: gợi ý mùa trồng, che nắng, chống rét. Chỉ là ước lượng để tham khảo.
@@ -161,6 +163,7 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
 - 14/12/2026: Bản 1.14.0: thêm vùng và độ cao, sửa chu kỳ chăm sóc, đồng bộ cài đặt. Upload đè `index.html`.
 - 14/12/2026: Bản 1.18.0: bảng thời tiết 7 ngày mở sẵn; thêm sự kiện/thẻ "Cây chết" để kết thúc vòng đời cây (có nút Mở lại). Upload đè `index.html`.
 - 14/12/2026: Bản 1.19.0: thêm vùng Nhật Bản: Osaka/Kansai, Sapporo/Hokkaido, Fukuoka/Kyushu, Matsuyama/Shikoku. Upload đè `index.html`.
+- 14/12/2026: Bản 1.20.0: thêm giao diện tiếng Nhật (chọn ở ô ngôn ngữ). Upload đè `index.html`.
 
 
 ---
@@ -175,13 +178,15 @@ Nút **Kiểm tra dung lượng** trong Cài đặt cho biết repo ảnh đã d
   <a href="#th">ภาษาไทย</a>
   &nbsp;|&nbsp;
   <a href="#zh">中文</a>
+  &nbsp;|&nbsp;
+  <a href="#ja">日本語</a>
 </p>
 
 # Plant Journal (PWA running on GitHub Pages)
 
 A web app for taking photos, measuring height and tracking plant growth every day. There is no separate server: the interface runs on GitHub Pages, and photos and data are stored directly in GitHub repos.
 
-> The app interface supports Vietnamese, English, Thai and Chinese. Button and tab names below are given in English with the Vietnamese label in parentheses on first use.
+> The app interface supports Vietnamese, English, Thai, Chinese and Japanese. Button and tab names below are given in English with the Vietnamese label in parentheses on first use.
 
 | Vietnamese label | English |
 |---|---|
@@ -238,7 +243,7 @@ Do not write tokens or API keys in this file.
 - Recover photos that were hard-deleted or lost from the journal: Settings tab, Recover deleted photos, Search. The app scans commit history (deleted image files, up to about the 40 most recent commits per repo) and image files that are still in the repo but not in `data.json`. Photos rebuilt from file names may lose height, notes and tags if no older copy of `data.json` is found.
 - The Settings tab has a Source code panel: GitHub link, ZIP download, copy the clone command, and links to the other repos holding photos (handy for viewers who want to clone).
 - Multiple photo repos: when a repo is full, switch to a new one, and old photos still show.
-- Interface in 4 languages: Vietnamese, English, Thai, Chinese.
+- Interface in 5 languages: Vietnamese, English, Thai, Chinese, Japanese (Japanese added in 1.20.0).
 - Care schedule by plant type and planting date: to-do card (Done, snooze 3 days), `.ics` export, notification when the app opens. Start day, repeat interval and each task's on/off can be edited (open the plant's details in the Plants tab).
 - Lily variety catalog, filtered by height, scent and flower form.
 - Growing region (including California, Arkansas, British Columbia...) and elevation: tips on season, shade and cold protection. Estimates for reference only.
@@ -351,6 +356,7 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
 - 14/12/2026: Version 1.14.0: new regions and elevation, editable care schedule, settings sync. Upload `index.html` over the old one.
 - 14/12/2026: Version 1.18.0: 7-day weather table open by default; new "Plant died / ended" event and tag to end a plant's lifecycle (with Reopen). Upload `index.html` over the old one.
 - 14/12/2026: Version 1.19.0: new Japan regions: Osaka/Kansai, Sapporo/Hokkaido, Fukuoka/Kyushu, Matsuyama/Shikoku. Upload `index.html` over the old one.
+- 14/12/2026: Version 1.20.0: added a Japanese interface (pick it in the language box). Upload `index.html` over the old one.
 
 
 ---
@@ -365,13 +371,15 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
   <b>ภาษาไทย</b>
   &nbsp;|&nbsp;
   <a href="#zh">中文</a>
+  &nbsp;|&nbsp;
+  <a href="#ja">日本語</a>
 </p>
 
 # บันทึกต้นไม้ (PWA ที่รันบน GitHub Pages)
 
 เว็บแอปสำหรับถ่ายภาพ วัดความสูง และติดตามการเจริญเติบโตของต้นไม้ทุกวัน ไม่มีเซิร์ฟเวอร์แยกต่างหาก: หน้าจอทำงานบน GitHub Pages ส่วนรูปภาพและข้อมูลเก็บไว้ใน repo ของ GitHub โดยตรง
 
-> แอปรองรับ 4 ภาษา ชื่อปุ่มและแท็บด้านล่างเขียนเป็นภาษาไทยพร้อมป้ายภาษาเวียดนามในวงเล็บตามตารางนี้
+> แอปรองรับ 5 ภาษา (เวียดนาม อังกฤษ ไทย จีน ญี่ปุ่น) ชื่อปุ่มและแท็บด้านล่างเขียนเป็นภาษาไทยพร้อมป้ายภาษาเวียดนามในวงเล็บตามตารางนี้
 
 | ป้ายในแอป (เวียดนาม) | ภาษาไทย |
 |---|---|
@@ -428,7 +436,7 @@ The **Check storage** button in Settings shows how many MB the photo repo uses. 
 - กู้คืนรูปที่ถูกลบถาวรหรือหายจากบันทึก: แท็บตั้งค่า กู้คืนรูปที่ลบแล้ว ค้นหา แอปสแกนประวัติ commit (ไฟล์รูปที่ถูกลบ สูงสุดประมาณ 40 commit ล่าสุดต่อ repo) และไฟล์รูปที่ยังอยู่ใน repo แต่ไม่มีใน `data.json` รูปที่สร้างกลับจากชื่อไฟล์อาจสูญเสียความสูง บันทึกย่อ และแท็ก หากไม่พบ `data.json` ฉบับเก่า
 - แท็บตั้งค่ามีกรอบซอร์สโค้ด: ลิงก์ GitHub ดาวน์โหลด ZIP คัดลอกคำสั่ง clone และลิงก์ repo อื่นที่เก็บรูป (สะดวกสำหรับผู้ชมที่อยากทำ clone)
 - หลาย repo รูป: เมื่อ repo เต็มให้เปลี่ยนไปใช้ repo ใหม่ รูปเก่ายังแสดงได้
-- หน้าจอ 4 ภาษา: เวียดนาม อังกฤษ ไทย จีน
+- หน้าจอ 5 ภาษา: เวียดนาม อังกฤษ ไทย จีน ญี่ปุ่น (เพิ่มภาษาญี่ปุ่นในเวอร์ชัน 1.20.0)
 - ตารางดูแลตามชนิดต้นไม้และวันปลูก: การ์ดงานที่ต้องทำ (เสร็จ เลื่อน 3 วัน) ส่งออกไฟล์ `.ics` และแจ้งเตือนเมื่อเปิดแอป แก้วันเริ่ม รอบทำซ้ำ และเปิด/ปิดแต่ละงานได้ (เปิดรายละเอียดต้นไม้ในแท็บต้นไม้)
 - รายการพันธุ์ลิลลี่ กรองตามความสูง กลิ่น และรูปดอก
 - พื้นที่ปลูก (รวมแคลิฟอร์เนีย อาร์คันซอ บริติชโคลัมเบีย...) และความสูง: คำแนะนำฤดูปลูก การพรางแสง และกันหนาว เป็นค่าประมาณเพื่ออ้างอิง
@@ -541,6 +549,7 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 14/12/2026: เวอร์ชัน 1.14.0: เพิ่มพื้นที่และความสูง แก้รอบดูแลได้ ซิงค์การตั้งค่า อัปโหลด `index.html` ทับ
 - 14/12/2026: เวอร์ชัน 1.18.0: ตารางอากาศ 7 วันเปิดไว้เลย เพิ่มเหตุการณ์/แท็ก "ต้นไม้ตาย" เพื่อจบวงจรชีวิตต้นไม้ (มีปุ่มเปิดใหม่) อัปโหลด `index.html` ทับ
 - 14/12/2026: เวอร์ชัน 1.19.0: เพิ่มพื้นที่ในญี่ปุ่น: โอซากะ/คันไซ ซัปโปโร/ฮอกไกโด ฟุกุโอกะ/คิวชู มัตสึยามะ/ชิโกกุ อัปโหลด `index.html` ทับ
+- 14/12/2026: เวอร์ชัน 1.20.0: เพิ่มหน้าจอภาษาญี่ปุ่น (เลือกในช่องภาษา) อัปโหลด `index.html` ทับ
 
 
 ---
@@ -555,13 +564,15 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
   <a href="#th">ภาษาไทย</a>
   &nbsp;|&nbsp;
   <b>中文</b>
+  &nbsp;|&nbsp;
+  <a href="#ja">日本語</a>
 </p>
 
 # 植物日记（运行在 GitHub Pages 上的 PWA）
 
 一个用来拍照、测量高度并每天记录植物生长情况的网页应用。没有独立服务器：界面运行在 GitHub Pages 上，照片和数据直接存放在 GitHub 仓库中。
 
-> 应用支持 4 种语言。下表列出应用内标签与中文的对照，下文的按钮和标签名称均使用中文。
+> 应用支持 5 种语言（越南语、英语、泰语、中文、日语）。下表列出应用内标签与中文的对照，下文的按钮和标签名称均使用中文。
 
 | 应用内标签（越南语） | 中文 |
 |---|---|
@@ -618,7 +629,7 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 恢复被彻底删除或从日记中丢失的照片：设置标签页，恢复已删除的照片，搜索。应用会扫描提交历史（已被删除的图片文件，每个仓库最多约最近 40 次提交），以及仍在仓库里但不在 `data.json` 中的图片文件。如果找不到旧版 `data.json`，根据文件名重建的照片可能会丢失高度、备注和标签。
 - 设置标签页有源代码面板：GitHub 链接、下载 ZIP、复制 clone 命令，以及其他存放照片的仓库链接（方便想 clone 的访客）。
 - 多个照片仓库：仓库满了就换到新仓库，旧照片仍然可以显示。
-- 界面支持 4 种语言：越南语、英语、泰语、中文。
+- 界面支持 5 种语言：越南语、英语、泰语、中文、日语（1.20.0 版新增日语）。
 - 按植物类型和种植日期的养护日程：待办卡片（完成、推迟 3 天）、导出 `.ics`、打开应用时通知。可修改起始天数、重复间隔、开关每项任务（在植物标签页展开植物详情）。
 - 百合品种目录，可按高度、香味、花型筛选。
 - 种植地区（含加利福尼亚、阿肯色、不列颠哥伦比亚等）和海拔：给出种植季节、遮阳、防寒建议，仅为估算参考。
@@ -731,3 +742,198 @@ Repo รูปต้องการแค่ README ตอนสร้าง โ
 - 14/12/2026：1.14.0 版：新增地区和海拔、可修改养护周期、同步设置。请上传覆盖 `index.html`。
 - 14/12/2026：1.18.0 版：7 天天气表默认展开；新增“植株死亡”事件和标签，用于结束植株生命周期（可重新开启）。请上传覆盖 `index.html`。
 - 14/12/2026：1.19.0 版：新增日本地区：大阪/关西、札幌/北海道、福冈/九州、松山/四国。请上传覆盖 `index.html`。
+- 14/12/2026：1.20.0 版：新增日语界面（在语言框中选择）。请上传覆盖 `index.html`。
+
+
+---
+
+<a id="ja"></a>
+
+<p align="center">
+  <a href="#vi">Tiếng Việt</a>
+  &nbsp;|&nbsp;
+  <a href="#en">English</a>
+  &nbsp;|&nbsp;
+  <a href="#th">ภาษาไทย</a>
+  &nbsp;|&nbsp;
+  <a href="#zh">中文</a>
+  &nbsp;|&nbsp;
+  <b>日本語</b>
+</p>
+
+# 植物日記（GitHub Pagesで動くPWA）
+
+写真を撮り、高さを測り、植物の成長を毎日記録するWebアプリです。専用のサーバーはありません。画面はGitHub Pagesで動き、写真とデータはGitHubのリポジトリに直接保存されます。
+
+> アプリの画面はベトナム語・英語・タイ語・中国語・日本語に対応しています。以下のボタン名やタブ名は、アプリを日本語表示にしたときの名称で、初出のみ括弧内にベトナム語の表記を添えています。
+
+| ベトナム語の表記 | 日本語 |
+|---|---|
+| Cây | 植物（タブ） |
+| Nhật ký | 日記（タブ） |
+| Cài đặt | 設定（タブ） |
+| Đồng bộ | 同期 |
+| Lưu | 保存 |
+| Lưu sự kiện | イベントを保存 |
+| Sửa | 編集 |
+| Xóa / Xóa hẳn | 削除 / 完全に削除 |
+| Khôi phục | 復元 |
+| Thùng rác | ごみ箱 |
+| Xem thêm | さらに表示 |
+| AI phân tích | AI分析 |
+| Chất lượng ảnh | 写真の画質 |
+| Repo lưu ảnh | 写真用リポジトリ |
+| Kiểm tra dung lượng | 容量を確認 |
+| Khôi phục ảnh đã xóa | 削除した写真を復元 |
+| Mã nguồn | ソースコード |
+
+## 自分の情報（使うときに記入）
+
+| 項目 | 内容 |
+|---|---|
+| GitHubアカウント | |
+| アプリのリポジトリ（`index.html`があるもの） | |
+| アプリのリンク | `https://<アカウント>.github.io/<アプリのリポジトリ>/` |
+| 現在使用中の写真用リポジトリ | |
+| 過去の写真用リポジトリ | |
+| トークンの有効期限 | |
+| アクセス統計ページ | https://mothai3shigo.goatcounter.com（ログインが必要） |
+| 開始日 | |
+
+このファイルにトークンやAPIキーを書かないでください。
+
+## 機能
+
+- 植物の追加：名前、種類、植え付け日。同じ種類の植物はまとめて表示されます。
+- スマホのカメラで撮影（スマホのカメラアプリが開くので、ピント合わせは端末に任せられます）、またはスマホ内の写真を選択。設定の「写真の画質」に合わせて自動で縮小されます：節約 1280 px、標準 1600 px（デフォルト）、高画質 2000 px。サムネイルは 400 px。「植物」欄での植物の選択は、撮影の前でも後でもかまいません。欄は最初は空で、選ばずに「保存」を押すと案内が出て、作業中の写真はそのまま残ります（保存前にページを再読み込みしたり閉じたりすると失われるので、撮り直しが必要です）。
+- 高さの計測：メジャーなどの基準物の2点をタップして実際の距離を入力し、次に植物の根元と先端をタップします。cmの値を手入力することもできます。
+- 植え付け日から数えた「N日目」を表示します。植え付け日を修正すると、過去のすべての写真が自動で更新されます。
+- AI（Gemini、任意）：種類と生育段階の推定、定規の目盛りの読み取り、特徴タグの提案を行います。結果は参考用で、保存前に私が確認します。撮影直後に自動で分析するよう設定できます（設定タブ）。自動モードでは、AIが植物のグループも自分で選びます。種類が既存のものと一致すればその植物を選択し（同じ種類の植物が複数ある場合は、最後に撮影したものを選びます）、新しい種類なら種類名の新しいグループと植物を作成し（植え付け日は撮影日になるので、あとで「植物」タブで修正してください）、種類を判別できない場合は「種類不明」グループに入ります。AIがエラーを返した場合は何も自動作成されず、植物を手動で選びます。アプリは既存の種類のリストを一緒に送るので、AIは正確な名前を返し、重複を避けられます。保存前に「植物」欄で植物を変更することもできます。手動の「AI分析」ボタンは結果を表示するだけで、グループは変更しません。
+- AIによる病害虫の診断（葉焼け、黄変、アブラムシ、アザミウマなど）：可能性を最大3つ、追加の確認方法、対処の方向性を、農薬以外の方法を優先して示します。参考用で、製品名や使用量は挙げません。結果は写真ごとに保存され、検索できます。
+- 撮影時の特徴タグ：新芽、しおれた葉、黄変、つぼみ、開花、結実、病害虫、または自分でタグを入力。あとで検索するときに使います。
+- 「日記」タブでの検索：キーワード（メモ、タグ、種類、AIの結果、イベント。ベトナム語の声調記号は入力不要）と期間で、全植物または1つの植物を対象に検索できます。検索欄の下に、よく使うタグ（件数付き）が並び、うろ覚えのときはタップですばやく検索できます。
+- 施肥と散布のイベントを日付つきで記録（同じ種類のすべての植物に適用可能）。「イベントを保存」を押したときだけ記録されます。
+- 同じ植物の同じ日の記録（写真、施肥、散布）は同じ側に並び、写真がイベントより先に置かれます。
+- 日記：植物ごとのジグザグのタイムライン（軸の片側に写真、反対側に日付・Day・高さ・メモ）。種類（幹）、植物（枝）の順にグループ化されます。施肥と散布のマーカー付きの高さグラフもあります。
+- 拡大・ドラッグができる全画面の写真ビューア。
+- 写真が多くても快適：画像の遅延読み込み、開いた植物だけを構築、各植物は最新30件を表示（「さらに表示」で追加読み込み）。
+- タイムラプス動画を作成。各フレームの左上に「N日目」が入ります。
+- ソフト削除：「削除」は写真や植物を**ごみ箱**（設定タブ）に移すだけで、ファイルはリポジトリに残ります。ごみ箱で「復元」を押すと元に戻り、「完全に削除」を押すとリポジトリからファイルが消えます（Pagesサイトは軽くなりますが、ファイルはコミット履歴に残るため、リポジトリのサイズは小さくなりません）。植物の編集はこれまでどおりです。
+- 完全に削除された写真や、日記から消えた写真の復元：設定タブ → 削除した写真を復元 → 検索。アプリはコミット履歴（リポジトリごとに直近40コミットほど）から削除された画像ファイルと、リポジトリには残っているが `data.json` にない画像ファイルを調べます。ファイル名から再構築した写真は、`data.json` の古いコピーが見つからない場合、高さ・メモ・タグが失われることがあります。
+- 設定タブに「ソースコード」パネルがあります：GitHubへのリンク、ZIPのダウンロード、cloneコマンドのコピー、写真を保管している他のリポジトリへのリンク（cloneしたい閲覧者に便利です）。
+- 複数の写真用リポジトリ：リポジトリがいっぱいになったら新しいものに切り替えられ、過去の写真もそのまま表示されます。
+- 5言語の画面：ベトナム語、英語、タイ語、中国語、日本語（日本語は1.20.0で追加）。
+- 植物のタイプと植え付け日に応じたお世話スケジュール：やることカード（完了、3日延期）、`.ics`書き出し、アプリを開いたときの通知。開始日、繰り返し間隔、各作業のオン／オフを編集できます（「植物」タブで植物の詳細を開く）。
+- ユリの品種カタログ（高さ・香り・花の形で絞り込み）。
+- 栽培地域（カリフォルニア、アーカンソー、ブリティッシュコロンビアなど）と標高：時期、遮光、防寒のヒントを表示します。あくまで参考用の推定値です。
+- 動画エディタ：写真上の文字、フォント、植物の色、ブランチ図、設定プロファイルの保存。
+- 編集したスケジュールとデフォルト地域は `data.json` に同期されます。このファイルは公開されているため、選んだ地域と標高は他の人にも見えます。
+- 7日間の天気警報（Open-Meteoのデータ。地域の座標または自分で入力した地域名を送信します）。比較・スクロール部分の文字サイズと位置の調整（1.15.0）。完了したお世話作業の履歴（1.16.0）。7日間の表は最初から開いた状態で表示されます（1.18.0）。
+- 植物が枯れた・壊された場合（ネズミ、猫、犬に若芽をかじられたなど）：イベント「枯死 / 終了」を記録するか、撮影時に「枯死」タグをつけると、その植物のライフサイクルが終了します。お世話リマインダーと天気のチェックは止まり、日記と写真は残り、「再開」ボタンがあります（1.18.0）。
+
+未対応：基準物としてのQRコード、Pl@ntNetによる種類の判別、撮影角度の補正、過去の写真へのAIタグ一括付与、ブラウザで動くCLIPモデルによるオフライン判別。
+
+## アプリのリポジトリにあるファイル
+
+| ファイル | 役割 |
+|---|---|
+| `index.html` | アプリ全体（画面とコード） |
+| `manifest.webmanifest` | ホーム画面へのインストール用 |
+| `sw.js` | Service Worker。オフラインでもアプリを開き直せるようにします |
+| `data.json` | 植物リストと日記の記録。アプリが自分で書き込むので、手で編集しないでください |
+| `icon-192.png`, `icon-512.png` | アプリのアイコン |
+
+写真用リポジトリは、作成時にREADMEがあれば十分です。`photos/` フォルダはアプリが作成します。
+
+## 仕組み
+
+```
+スマホ（アプリ）  --トークン-->  GitHub API
+   |                              |
+   | 同期待ちの写真を             +--> アプリのリポジトリ： data.json
+   | 一時的に保存                 +--> 写真用リポジトリ： photos/<植物>/<年-月>/<id>.jpg
+   | （IndexedDB）                                        photos/.../<id>_t.jpg（サムネイル）
+   |
+   +--> 公開の閲覧ページ（GitHub Pages）を開く -> data.jsonと写真を読み込む
+```
+
+- 写真を撮って「保存」すると、写真はスマホに残ります（「同期待ち」と表示）。**同期**を押すと、すべてが1回のコミットでGitHubに送られます。
+- GitHubへの書き込みにはトークンが必要です。写真の公開閲覧にはログインは不要です。
+- 各写真の記録には、写真を保管しているリポジトリ名を入れた `rp` フィールドがあります。`rp` のない古い写真は、アプリと同じリポジトリにあるものとして扱われます。
+- `data.json` の構造：`plants`（id、n 名前、s 種類、d 植え付け日、u 最終編集時刻）と `entries`（写真：id、plantId、ts、h 高さ、note、tg タグ、ai AIの結果、dx 病害虫診断、img、th、rp。イベント：`ev` が加わる）。ほかに `edprof`（動画プロファイル）、`careed`（編集したスケジュール）、`rg`（デフォルト地域）があります。
+
+## ゼロからのセットアップ
+
+1. アプリ用のリポジトリを作成します（Public、「Add a README」にチェック）。
+2. 6つのファイルをリポジトリにアップロードします。Settings → Pages → Deploy from a branch、ブランチは `main`、フォルダは `/ (root)`。
+3. fine-grained tokenを作成します。必要なリポジトリだけを選び、権限は **Contents = Read and write**、有効期限を設定します。
+4. スマホでアプリのリンクを開き、**設定**タブでアカウント、リポジトリ名、ブランチを確認します。トークンを貼り付けて「保存」。
+5. （任意）Google AI StudioのGemini APIキーを貼り付けます。無料枠のままにしたい場合は課金を有効にしないでください。撮影直後にAIを動かしたい場合は、自動分析のチェックボックスをオンにします。
+6. ホーム画面に追加：AndroidはChromeで「アプリをインストール」、iPhoneはSafariで「共有」→「ホーム画面に追加」。
+
+トークンとAPIキーは各スマホのブラウザに保存されるため、端末ごとに一度入力します。
+
+## 写真用リポジトリがいっぱいになりそうなとき（新しいリポジトリへ切り替え）
+
+1. 新しいリポジトリを作成します（Public、「Add a README」にチェック）。`index.html` はアップロードしないでください。
+2. 新しいリポジトリでPagesを有効にします（`main`、`/ (root)`）。
+3. GitHubでトークンを編集し、Repository accessに新しいリポジトリを追加します（Contents = Read and write のまま）。
+4. アプリの「設定」で、**写真用リポジトリ**欄に新しいリポジトリ名を入れて「保存」。
+5. これまでどおり撮影して同期します。過去の写真もそのまま表示されます。
+6. 写真を保管したことのあるすべてのリポジトリでPagesを有効のままにし、古いリポジトリは削除しないでください。
+
+設定の**容量を確認**ボタンで、写真用リポジトリの使用量（MB）が分かります。約800 MBを超えるとアプリが警告します。
+
+## アクセス統計（GoatCounter）
+
+- GoatCounterのスクリプトは `index.html` の末尾、`</body>` の直前にあります。非商用なら無料で、表示回数と国をカウントし、Cookieは使わず、IPアドレスも表示しません。
+- 数値は自分の統計ページで見られます（上部の情報表を参照）。
+- 自分のアクセスを除外するには、アプリのリンクの末尾に `#toggle-goatcounter` を付けて開きます。ブラウザやスマホごとに個別に行います。
+- 広告ブロッカーがスクリプトをブロックすることがあり、数値は実際より少なくなりがちです。
+
+## 知っておくべき制限
+
+- GitHub Pagesのサイトは最大1 GB、帯域は月100 GBがソフトリミット、ビルドは1時間あたり約10回がソフトリミットです。そのため、アプリは1日分をまとめて1回のコミットにしています。
+- リポジトリは1 GB未満に保つのが目安です（5 GB未満が強く推奨される上限）。削除した写真もgit履歴に残るため、サイズは減りません。
+- 写真1枚が約150〜300 KBの場合、5つの植物を1日1枚ずつ撮ると、1つのリポジトリで約2〜3年もちます。
+- 写真は公開されています：パスを知っていれば誰でも見られます。トークンは第三者の書き込みを防ぐだけで、閲覧は防ぎません。
+- GitHub Pagesは商用サービスに使ってはいけません。
+
+## トラブルシューティング
+
+| 症状 | 対処 |
+|---|---|
+| 同期で401または403と出る | トークンが間違っている、期限切れ、または対象のリポジトリにContents権限がありません。トークンを作り直すか編集してください |
+| 422「Update is not a fast forward」と出る | GitHubに新しいコミットがあったのに、アプリが古いコピーを読んでいました。新しいアプリはキャッシュをオフにして自動で再試行します。それでも出る場合は、約1分待ってからもう一度押してください |
+| 同期で404と出る | 設定のアカウント、リポジトリ、ブランチ名が違うか、トークンにそのリポジトリが含まれていません |
+| 同期で409と出る、またはリポジトリが空 | リポジトリにまだコミットがありません。READMEを作成してから再度試してください |
+| 同期したばかりの写真がオンラインにまだ表示されない | Pagesのビルドが終わるまで1〜2分待ってから、再読み込みしてください |
+| 「保存」を押すと「植物が選択されていません」と出る | 上の「植物」欄で植物を選び、もう一度「保存」を押してください。写真は残っています。まだ植物がなければ「植物」タブで追加し、戻って「保存」を押してください |
+| 種類が既にあるのにAIが新しいグループを作る、または違う植物を選ぶ | AIが保存済みの名前と違う表記で種類名を返しています。保存前に「植物」欄で植物を選び直してください。誤って作られた植物は、「植物」タブで種類名を直すか削除してください |
+| 「Day ?」と表示される | その植物に植え付け日がありません。「植物」タブで「編集」を押して入力してください |
+| 古い写真がキーワードで見つからない | 古い写真にはタグやメモがありません。AIを実行したことがある場合に限り、メモやAIの結果から見つけられます |
+| 写真が多いとタイムラプスに時間がかかる | 動画はリアルタイムで録画されます。画面をつけたままにし、別のアプリに切り替えないでください |
+| AIがモデルのエラーを返す | 設定でGeminiのモデル名を、現在使えるFlash系のモデルに変更してください |
+| 機種変更でトークンをなくした | 新しいトークンを作成して貼り付け直してください。同期済みの写真は失われません |
+| 「同期待ち」の写真が消えた | 同期前にブラウザのデータが消去されました。写真が同期待ちの間は消去しないでください |
+
+## セキュリティ
+
+- トークンは秘密にし、送ったりオンラインに投稿したりしないでください。漏れた疑いがあれば、GitHubのSettings → Fine-grained tokensで無効化し、新しく作成してください。
+- Geminiの無料枠では、Googleがデータをサービス改善に使うことがあります。写真を送りたくない場合は、自動分析をオフにし、AIボタンを押さないでください。
+- Geminiのキーをコードに書いたり、リポジトリにコミットしたりしないでください。漏れた疑いがあれば、AI Studioでキーを削除して新しく作成してください。
+
+## バックアップ
+
+- 写真とデータはGitHubのリポジトリにあります。リポジトリごと（アプリのリポジトリと写真用リポジトリ）に、Code → Download ZIPで定期的にダウンロードしてください。
+
+## 自分の変更履歴
+
+- （日付と実施内容を書く：リポジトリ作成、写真用リポジトリの変更、トークンの変更など）
+- 03/12/2026：検索、特徴タグ、撮影時の自動AI、複数の写真用リポジトリに対応したアプリのバージョンに合わせてREADMEを更新。
+- 03/12/2026：写真を撮る前に植物を選ぶ必要がなくなりました（撮影後に選べます）。自動AIをオンにすると種類で植物が選ばれ、新しい種類なら新しいグループが自動で作られます。`index.html` を修正したので、アプリのリポジトリのファイルに上書きアップロードしてください。
+- 14/12/2026：1.14.0版：地域と標高の追加、お世話スケジュールの編集、設定の同期。`index.html` を上書きアップロード。
+- 14/12/2026：1.18.0版：7日間の天気表を最初から開いた状態に。植物のライフサイクルを終了する「枯死 / 終了」イベントとタグを追加（再開ボタン付き）。`index.html` を上書きアップロード。
+- 14/12/2026：1.19.0版：日本の地域を追加：大阪/関西、札幌/北海道、福岡/九州、松山/四国。`index.html` を上書きアップロード。
+- 14/12/2026：1.20.0版：日本語の画面を追加（言語欄で選択）。`index.html` を上書きアップロード。
+- 14/12/2026：READMEに日本語版を追加。
